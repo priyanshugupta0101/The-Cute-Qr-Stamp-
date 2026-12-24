@@ -1,15 +1,9 @@
 export type DotStyle = 'dots' | 'square' | 'circle' | 'diamond';
-
 export type FrameStyle = 'stamp' | 'card' | 'plain';
-
 export type SkinMode = 'blend' | 'solid' | 'tinted';
-
 export type ErrorCorrection = 'L' | 'M' | 'Q' | 'H';
-
 export type PerforationShape = 'round' | 'scallop';
-
 export type SpotlightShape = 'circle' | 'heart' | 'square';
-
 export type SpotlightMode = 'window' | 'glow';
 
 export type ArtTemplateId =
@@ -20,6 +14,10 @@ export type ArtTemplateId =
   | 'matcha'
   | 'peachy'
   | 'disco'
+  | 'mint'
+  | 'lavender'
+  | 'butter'
+  | 'blush'
   | 'none';
 
 export type TabId = 'link' | 'art' | 'dots' | 'stamp';
@@ -31,7 +29,7 @@ export interface StampConfig {
 
   // Art
   artTemplate: ArtTemplateId;
-  uploadedImage: string | null; // data URL
+  uploadedImage: string | null; // temporary data URL in localStorage (auto-clears after inactivity)
   artZoom: number; // 1.0 - 2.2
   artOffsetX: number; // -50 - 50
   artOffsetY: number; // -50 - 50
