@@ -5,6 +5,11 @@ import {
   StampConfig,
 } from '../types/stamp';
 
+// Remove uploaded photo from localStorage after 32 seconds of inactivity (30-35s).
+export const TEMP_IMAGE_STORAGE_KEY = 'cute-qr-stamp:temp-image';
+export const TEMP_IMAGE_ACTIVE_KEY = 'cute-qr-stamp:temp-image-active';
+export const IMAGE_INACTIVITY_TTL_MS = 32 * 1000;
+
 export const DEFAULT_CONFIG: StampConfig = {
   text: 'https://example.com',
   errorCorrection: 'H',
@@ -130,6 +135,34 @@ export const ART_TEMPLATES: ArtTemplateMeta[] = [
       'linear-gradient(135deg, #b88cff 0%, #ff70b8 50%, #ffcf5c 100%)',
     suggestedPaper: '#eee3ff',
     suggestedInk: '#15141a',
+  },
+  {
+    id: 'mint',
+    label: 'Mint',
+    previewBg: '#d9f4e7',
+    suggestedPaper: '#e6f8e2',
+    suggestedInk: '#123628',
+  },
+  {
+    id: 'lavender',
+    label: 'Lilac',
+    previewBg: '#e6dcff',
+    suggestedPaper: '#eee3ff',
+    suggestedInk: '#1e1635',
+  },
+  {
+    id: 'butter',
+    label: 'Butter',
+    previewBg: '#fff2ba',
+    suggestedPaper: '#fff4c2',
+    suggestedInk: '#382219',
+  },
+  {
+    id: 'blush',
+    label: 'Blush',
+    previewBg: '#ffe0ec',
+    suggestedPaper: '#fde2ec',
+    suggestedInk: '#4d1431',
   },
   {
     id: 'none',

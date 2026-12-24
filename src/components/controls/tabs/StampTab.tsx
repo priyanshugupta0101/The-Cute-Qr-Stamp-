@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import {
   CAPTION_PRESETS,
   INK_SWATCHES,
@@ -12,7 +13,10 @@ import {
 
 interface StampTabProps {
   config: StampConfig;
-  onChange: (patch: Partial<StampConfig>) => void;
+  onChange: (
+    patch: Partial<StampConfig>,
+    options?: { recordHistory?: boolean }
+  ) => void;
 }
 
 const FRAME_OPTIONS: Array<{ id: FrameStyle; label: string; desc: string }> = [
@@ -22,6 +26,70 @@ const FRAME_OPTIONS: Array<{ id: FrameStyle; label: string; desc: string }> = [
 ];
 
 export function StampTab({ config, onChange }: StampTabProps) {
+  const [draftPaperColor, setDraftPaperColor] = useState(config.paperColor);
+  const rafRef = useRef<number | null>(null);
+  const commitTimerRef = useRef<number | null>(null);
+  const pendingColorRef = useRef<string | null>(null);
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+
+  useEffect(() => {
+    setDraftPaperColor(config.paperColor);
+  }, [config.paperColor]);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+      }
+      if (commitTimerRef.current !== null) {
+        window.clearTimeout(commitTimerRef.current);
+      }
+    };
+  }, []);
+
+  const commitCustomPaperColor = () => {
+    if (commitTimerRef.current !== null) {
+      window.clearTimeout(commitTimerRef.current);
+      commitTimerRef.current = null;
+    }
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (pendingColorRef.current !== null) {
+      const finalColor = pendingColorRef.current;
+      pendingColorRef.current = null;
+      onChangeRef.current({ paperColor: finalColor }, { recordHistory: true });
+    }
+  };
+
+  const handleCustomPaperColorChange = (nextColor: string) => {
+    setDraftPaperColor(nextColor);
+    pendingColorRef.current = nextColor;
+
+    // Throttle live preview updates to one per animation frame without flooding undo history.
+    if (rafRef.current === null) {
+      rafRef.current = window.requestAnimationFrame(() => {
+        rafRef.current = null;
+        if (pendingColorRef.current !== null) {
+          onChangeRef.current(
+            { paperColor: pendingColorRef.current },
+            { recordHistory: false }
+          );
+        }
+      });
+    }
+
+    // Record a single undo snapshot once the user pauses dragging.
+    if (commitTimerRef.current !== null) {
+      window.clearTimeout(commitTimerRef.current);
+    }
+    commitTimerRef.current = window.setTimeout(() => {
+      commitCustomPaperColor();
+    }, 250);
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -69,7 +137,7 @@ export function StampTab({ config, onChange }: StampTabProps) {
         <div className="flex items-center justify-between gap-2">
           <span className="text-sm font-bold text-ink">Paper color</span>
           <span className="text-xs font-mono uppercase text-ink/65">
-            {config.paperColor}
+            {draftPaperColor}
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -99,8 +167,9 @@ export function StampTab({ config, onChange }: StampTabProps) {
             <span className="text-sm font-bold text-ink leading-none">+</span>
             <input
               type="color"
-              value={config.paperColor}
-              onChange={(e) => onChange({ paperColor: e.target.value })}
+              value={draftPaperColor}
+              onChange={(e) => handleCustomPaperColorChange(e.target.value)}
+              onBlur={commitCustomPaperColor}
               aria-label="Pick custom paper color"
               className="absolute inset-0 opacity-0 cursor-pointer"
             />
@@ -245,7 +314,6 @@ export function StampTab({ config, onChange }: StampTabProps) {
                   />
                 </button>
               </div>
-
               {config.showPerforation && (
                 <div className="space-y-3 pt-1">
                   <div className="grid grid-cols-2 gap-2">
@@ -272,7 +340,6 @@ export function StampTab({ config, onChange }: StampTabProps) {
                       );
                     })}
                   </div>
-
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs font-bold text-ink">
                       <label htmlFor="perf-size">Notch size</label>

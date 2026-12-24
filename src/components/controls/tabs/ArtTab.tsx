@@ -7,6 +7,7 @@ interface ArtTabProps {
   config: StampConfig;
   onChange: (patch: Partial<StampConfig>) => void;
   onImageFile: (file: File) => void;
+  onRemoveImage: () => void;
   onSurprise: () => void;
 }
 
@@ -14,6 +15,7 @@ export function ArtTab({
   config,
   onChange,
   onImageFile,
+  onRemoveImage,
   onSurprise,
 }: ArtTabProps) {
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -71,14 +73,7 @@ export function ArtTab({
         {config.uploadedImage && (
           <button
             type="button"
-            onClick={() =>
-              onChange({
-                uploadedImage: null,
-                artZoom: 1,
-                artOffsetX: 0,
-                artOffsetY: 0,
-              })
-            }
+            onClick={onRemoveImage}
             aria-label="Remove uploaded image"
             className="ink-btn w-11 h-11 rounded-2xl bg-white flex items-center justify-center text-ink shrink-0"
           >
