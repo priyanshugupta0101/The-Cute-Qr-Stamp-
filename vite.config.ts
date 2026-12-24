@@ -5,6 +5,10 @@ import path from 'path';
 import { defineConfig } from 'vite';
 
 function resolveSiteUrl(): string {
+  const custom = (process.env.SITE_URL || process.env.VITE_SITE_URL)?.trim();
+  if (custom) {
+    return custom.startsWith('http') ? custom.replace(/\/$/, '') : `https://${custom}`;
+  }
   const vercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
   if (vercelProd) {
     return vercelProd.startsWith('http') ? vercelProd.replace(/\/$/, '') : `https://${vercelProd}`;
@@ -14,7 +18,7 @@ function resolveSiteUrl(): string {
     return vercelUrl.startsWith('http') ? vercelUrl.replace(/\/$/, '') : `https://${vercelUrl}`;
   }
   const appUrl = process.env.APP_URL?.trim();
-  if (appUrl && appUrl.startsWith('http')) {
+  if (appUrl && appUrl.startsWith('http') && !appUrl.includes('ais-dev-')) {
     return appUrl.replace(/\/$/, '');
   }
   return '';
