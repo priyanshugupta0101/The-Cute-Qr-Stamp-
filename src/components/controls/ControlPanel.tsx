@@ -9,8 +9,12 @@ interface ControlPanelProps {
   onTabChange: (tab: TabId) => void;
   config: StampConfig;
   gridSize: number;
-  onChange: (patch: Partial<StampConfig>) => void;
+  onChange: (
+    patch: Partial<StampConfig>,
+    options?: { recordHistory?: boolean }
+  ) => void;
   onImageFile: (file: File) => void;
+  onRemoveImage: () => void;
   onSurprise: () => void;
 }
 
@@ -28,6 +32,7 @@ export function ControlPanel({
   gridSize,
   onChange,
   onImageFile,
+  onRemoveImage,
   onSurprise,
 }: ControlPanelProps) {
   return (
@@ -69,6 +74,7 @@ export function ControlPanel({
             config={config}
             onChange={onChange}
             onImageFile={onImageFile}
+            onRemoveImage={onRemoveImage}
             onSurprise={onSurprise}
           />
         )}
