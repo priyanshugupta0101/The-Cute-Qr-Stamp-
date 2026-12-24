@@ -18,27 +18,37 @@ export function StampPreview({
 }: StampPreviewProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [fontsLoadedTick, setFontsLoadedTick] = useState(0);
 
+  // Wait for custom fonts once on mount instead of re-attaching listeners on every color/slider update.
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const draw = () =>
-      renderQrStampToCanvas(canvas, matrix, config, {
-        targetWidth: 960,
-        uploadedImgEl,
-      });
-    draw();
-
     let cancelled = false;
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
-        if (!cancelled) draw();
+        if (!cancelled) {
+          setFontsLoadedTick((t) => t + 1);
+        }
       });
     }
     return () => {
       cancelled = true;
     };
-  }, [matrix, config, uploadedImgEl]);
+  }, []);
+
+  // Batch rapid updates (like dragging the color picker) into a single animation frame.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const rafId = window.requestAnimationFrame(() => {
+      renderQrStampToCanvas(canvas, matrix, config, {
+        targetWidth: 960,
+        uploadedImgEl,
+      });
+    });
+    return () => {
+      window.cancelAnimationFrame(rafId);
+    };
+  }, [matrix, config, uploadedImgEl, fontsLoadedTick]);
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
