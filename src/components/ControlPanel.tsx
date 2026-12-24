@@ -1,0 +1,86 @@
+import { StampConfig, TabId } from '../types';
+import { ArtTab } from './tabs/ArtTab';
+import { DotsTab } from './tabs/DotsTab';
+import { LinkTab } from './tabs/LinkTab';
+import { StampTab } from './tabs/StampTab';
+
+interface ControlPanelProps {
+  activeTab: TabId;
+  onTabChange: (tab: TabId) => void;
+  config: StampConfig;
+  gridSize: number;
+  onChange: (patch: Partial<StampConfig>) => void;
+  onImageFile: (file: File) => void;
+  onSurprise: () => void;
+}
+
+const TABS: Array<{ id: TabId; label: string }> = [
+  { id: 'link', label: 'Link' },
+  { id: 'art', label: 'Art' },
+  { id: 'dots', label: 'Dots' },
+  { id: 'stamp', label: 'Stamp' },
+];
+
+export function ControlPanel({
+  activeTab,
+  onTabChange,
+  config,
+  gridSize,
+  onChange,
+  onImageFile,
+  onSurprise,
+}: ControlPanelProps) {
+  return (
+    <section className="ink-card rounded-[28px] bg-white overflow-hidden">
+      {/* Segmented pill tab bar matching the screenshot */}
+      <div className="p-2.5 bg-[#f4f1ea] border-b-[2.5px] border-ink">
+        <div
+          role="tablist"
+          aria-label="QR stamp customization tabs"
+          className="grid grid-cols-4 gap-2"
+        >
+          {TABS.map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                role="tab"
+                type="button"
+                aria-selected={active}
+                onClick={() => onTabChange(tab.id)}
+                className={`py-2.5 px-2 rounded-full border-2 font-display font-bold text-sm transition-all whitespace-nowrap ${
+                  active
+                    ? 'bg-ink text-white border-ink shadow-[0_2px_0_#ff5fa2]'
+                    : 'bg-white text-ink border-ink hover:bg-butter/40'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Active tab content */}
+      <div className="p-5 sm:p-6">
+        {activeTab === 'link' && (
+          <LinkTab config={config} gridSize={gridSize} onChange={onChange} />
+        )}
+        {activeTab === 'art' && (
+          <ArtTab
+            config={config}
+            onChange={onChange}
+            onImageFile={onImageFile}
+            onSurprise={onSurprise}
+          />
+        )}
+        {activeTab === 'dots' && (
+          <DotsTab config={config} onChange={onChange} />
+        )}
+        {activeTab === 'stamp' && (
+          <StampTab config={config} onChange={onChange} />
+        )}
+      </div>
+    </section>
+  );
+}

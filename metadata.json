@@ -1,0 +1,6 @@
+{
+  "name": "The Qr Stamp",
+  "description": "Create cute, scannable postage-stamp QR codes with custom art, dot styles, scan safety, spotlights, captions, and high-res downloads.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
