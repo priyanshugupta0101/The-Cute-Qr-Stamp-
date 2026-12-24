@@ -35,6 +35,22 @@ export function drawArtTemplate(
     case 'disco':
       drawDiscoTwilight(ctx, size);
       break;
+    case 'mint':
+      ctx.fillStyle = '#d9f4e7';
+      ctx.fillRect(0, 0, size, size);
+      break;
+    case 'lavender':
+      ctx.fillStyle = '#e6dcff';
+      ctx.fillRect(0, 0, size, size);
+      break;
+    case 'butter':
+      ctx.fillStyle = '#fff2ba';
+      ctx.fillRect(0, 0, size, size);
+      break;
+    case 'blush':
+      ctx.fillStyle = '#ffe0ec';
+      ctx.fillRect(0, 0, size, size);
+      break;
     case 'none':
     default:
       break;
@@ -257,6 +273,7 @@ function drawPeachyWaves(ctx: CanvasRenderingContext2D, s: number) {
     { y: 0.62, amp: 0.055, color: '#ff7068' },
     { y: 0.8, amp: 0.04, color: '#f2546d' },
   ];
+
   bands.forEach((b, idx) => {
     ctx.fillStyle = b.color;
     ctx.beginPath();
