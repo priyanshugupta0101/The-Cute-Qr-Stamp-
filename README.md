@@ -2,86 +2,120 @@
 
 # Cute QR Stamp
 
-**Turn any boring link into an adorable, scannable postage-stamp QR code.**
+### Tiny collectible postage stamps, secretly powered by real QR codes.
 
-Add your favorite picture, pick chunky cute dots, stamp on a caption & price tag, and download it in seconds.
+Most QR codes look like tiny black-and-white barcodes. **Cute QR Stamp** turns them into something you actually want to send to a friend, stick on a cafe menu, print on a gift note, or drop onto your social page.
+
+Playful pastel paper, bubbly rounded eyes, perforated stamp edges, dreamy artwork blended right behind the dots, a cheeky caption, and a bold little price tag — all wrapped in a cozy, tactile studio that feels more like crafting stationery than generating a code.
 
 <br />
 
-![Cute QR Stamp preview](./docs/cute-qr-stamp-preview.svg)
+![Cute QR Stamp Studio Preview](./docs/cute-qr-stamp-preview.svg)
 
 </div>
 
 ---
 
-## How to Use
+## What is Cute QR Stamp?
 
-1. **Paste your link** — Type any website, social handle, or Wi-Fi note in the **Link** tab.
-2. **Add some art** — Drop or paste a picture right onto the mint preview box, pick a cute preset, or hit **Surprise me**.
-3. **Pick your dots** — Choose **Dots**, **Square**, **Circle**, or **Diamond**, resize them, tune **Scan safety**, or turn on a **Spotlight**.
-4. **Style your stamp** — Switch between **Stamp**, **Card**, or **Plain QR**, pick paper & ink colors, add a caption & tag (like `25¢`), and adjust the perforations.
-5. **Save & share** — Hit **Download PNG**, **Save SVG**, or **Copy** at the bottom of the page.
+**Cute QR Stamp** is a creative web app designed around one simple thought: *sharing a link should feel personal and adorable.*
+
+Instead of handing out stark, forgettable squares, Cute QR Stamp lets you dress up any link, social handle, message, or Wi-Fi note as a miniature piece of illustrated mail. Every design stays genuinely scannable by phone cameras, while giving you full playful freedom over the art, the shape of every dot, the paper it sits on, the mood of its frame, and the little note stamped across the bottom.
 
 ---
 
-## Cute Features
+## A Gallery of Stamp Moods
+
+Every stamp has its own personality — mix bright artwork, chunky dot shapes, pastel paper tones, and different frame styles to match the moment.
 
 <table align="center">
   <tr>
-    <td width="190" align="center">
-      <img src="./docs/sample-stamp.svg" alt="Sample Cute QR Stamp" width="160" />
+    <td align="center" width="33%">
+      <img src="./docs/sample-stamp.svg" alt="Sunset QR Stamp" width="210" />
+      <br />
+      <strong>Sunset Stamp</strong>
+      <br />
+      <sub>Diamond sparkles · Cream paper · 25¢</sub>
     </td>
-    <td>
-      <ul>
-        <li><strong>Link</strong> — Paste a URL, @handle, or Wi-Fi note, and tweak dot size &amp; safety level.</li>
-        <li><strong>Art</strong> — Upload, drag-and-drop, or paste any image (plus 7 cute built-in art templates &amp; zoom/pan controls).</li>
-        <li><strong>Dots &amp; Skin</strong> — Four dot styles (Dots, Square, Circle, Diamond), dot size slider, <strong>Art blend / Solid ink / Tinted</strong> skins, and <strong>Scan safety</strong> with locked corner eyes.</li>
-        <li><strong>Spotlight</strong> — Highlight the center of your photo with a cute circle, heart, or square glow or window.</li>
-        <li><strong>Stamp Style</strong> — Choose <strong>Stamp</strong>, <strong>Card</strong>, or <strong>Plain QR</strong>, pastel paper &amp; ink colors, caption, stamp tag (<code>25¢</code>, <code>LOVE</code>, <code>VIP</code>), and round or scallop perforations.</li>
-        <li><strong>Surprise Me</strong> — One tap mixes up a fresh, coordinated stamp design.</li>
-        <li><strong>Undo &amp; Redo</strong> — Step back or forward anytime with the top buttons (or <code>Ctrl+Z</code> / <code>Ctrl+Y</code>).</li>
-        <li><strong>Easy Downloads</strong> — Export a crisp PNG, save a vector SVG, or copy straight to your clipboard.</li>
-      </ul>
+    <td align="center" width="33%">
+      <img src="./docs/stamp-berry.svg" alt="Berry Gingham Heart QR Stamp" width="210" />
+      <br />
+      <strong>Berry Stamp</strong>
+      <br />
+      <sub>Rounded dots · Scallop edge · LOVE</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./docs/stamp-sky.svg" alt="Sky Clouds QR Stamp" width="210" />
+      <br />
+      <strong>Sky Stamp</strong>
+      <br />
+      <sub>Circle beads · Sky paper · AIR</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="./docs/stamp-matcha.svg" alt="Matcha Hills QR Stamp" width="210" />
+      <br />
+      <strong>Matcha Stamp</strong>
+      <br />
+      <sub>Chunky squares · Mint paper · #01</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./docs/card-disco.svg" alt="Disco Twilight Collector Card QR" width="210" />
+      <br />
+      <strong>Disco Card</strong>
+      <br />
+      <sub>Collector card · Lilac paper · VIP</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./docs/plain-peachy.svg" alt="Peachy Waves Plain Rounded QR" width="210" />
+      <br />
+      <strong>Peachy Plain QR</strong>
+      <br />
+      <sub>Clean rounded frame · Peach waves</sub>
     </td>
   </tr>
 </table>
 
 ---
 
-## Project Structure
+## What Makes It Special
 
-```text
-cute-qr-stamp/
-├── docs/                         # README preview images
-├── src/
-│   ├── app/                      # Main app page
-│   ├── components/
-│   │   ├── controls/             # Tab tray & Link / Art / Dots / Stamp panels
-│   │   ├── layout/               # Top header bar
-│   │   └── preview/              # Live mint QR stamp preview stage
-│   ├── constants/                # Color swatches, presets & default settings
-│   ├── lib/                      # QR generator, art templates & Surprise me
-│   ├── styles/                   # Theme colors & cute button/slider styles
-│   ├── types/                    # Shared TypeScript types
-│   └── main.tsx                  # App entry point
-├── index.html
-├── package.json
-├── vercel.json
-└── vite.config.ts
-```
+- **Real Artwork Behind Every Dot** — Bring your own favorite photo, sticker, or illustration right into the canvas, or play with curated built-in scenes like **Sunset**, **Berry**, **Sky**, **Checker**, **Matcha**, **Peach**, and **Disco**. Adjust visibility, brightness, zoom, and framing so the picture shines without getting lost.
+
+- **Four Expressive Dot Styles** — Trade sharp barcode pixels for soft rounded **Dots**, clean **Squares**, bubbly **Circles**, or twinkling four-point **Diamonds**, with smooth size control from airy and delicate to bold and chunky.
+
+- **Thoughtful Skin, Scan Safety & Spotlight** — Switch between vibrant **Art blend**, crisp **Solid ink**, or softly **Tinted** dots. Fine-tune **Scan safety** and locked corner eyes so phone cameras catch your code effortlessly, or turn on a **Spotlight** in a circle, heart, or square shape to let the centerpiece of your photo breathe.
+
+- **Stamps, Collector Cards & Plain QRs** — Frame your design as a perforated **Stamp** with round holes or scalloped edges, a bold rounded **Card**, or a minimalist **Plain QR** that still carries all your cute art and dot styling.
+
+- **Paper, Ink, Captions & Little Tags** — Pair curated pastel paper shades (or any custom color you dream up) with rich ink tones like cocoa, navy, berry, pine, or deep plum. Add a tiny caption like *"scan me bestie"* alongside a classic corner stamp tag such as `25¢`, `LOVE`, `VIP`, `AIR`, or `#01`.
+
+- **Playful Freedom with One-Tap Magic** — Feeling spontaneous? **Surprise me** pairs harmonious artwork, paper hues, dot styles, captions, and tags in a single click. Full **Undo** and **Redo** history keeps every experiment stress-free.
+
+- **Crisp Wherever You Share It** — Whether it ends up on Instagram, printed on a sticker sheet, taped to a wedding card, or tucked behind a counter sign, your stamp leaves the studio crisp and ready as a high-resolution PNG, a scalable vector SVG, or a direct clipboard copy.
 
 ---
 
-## Deploy on Vercel
+## Built for Cute Corners of the Web
 
-1. Push this repo to **GitHub**.
-2. Go to **Vercel** → **Add New Project** → import this repository.
-3. Keep the default **Vite** settings (`npm run build` / output `dist`) and click **Deploy**.
+Cute QR Stamp brings a tactile, stationery-inspired look to everyday digital links:
+
+- Personal link pages, portfolios, and social handles that feel memorable at first glance.
+- Cozy cafe or home Wi-Fi notes guests actually smile at before scanning.
+- Party invites, thank-you cards, zines, gift tags, and handmade sticker packs.
+- Small creative shops wanting packaging inserts that match their brand aesthetic.
+
+---
+
+## The Visual Vibe
+
+Everything inside Cute QR Stamp revolves around crisp deep-plum ink outlines, tactile pressable controls, airy lavender-milk backdrops, an icy-mint craft mat preview stage, juicy coral accents, and playful lilac highlights — bright, approachable, and unmistakable on both phones and desktops.
 
 ---
 
 <div align="center">
 
-**Made with love ❤️ by [Priyanshu Gupta](https://github.com/priyanshugupta0101) &amp; [Rishabh Gupta](https://github.com/rishabhcodes5)**
+**Made with love ❤️ by. [Priyanshu Gupta](https://github.com/priyanshugupta0101) &amp; [Rishabh Gupta](https://github.com/rishabhcodes5)**
 
 </div>
