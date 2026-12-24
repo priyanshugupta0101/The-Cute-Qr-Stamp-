@@ -119,7 +119,7 @@ export function LinkTab({ config, gridSize, onChange }: LinkTabProps) {
                 onClick={() => onChange({ errorCorrection: opt.id })}
                 className={`px-2.5 py-2.5 rounded-2xl border-2 text-center transition-all whitespace-nowrap ${
                   active
-                    ? 'bg-ink text-white border-ink shadow-[0_2px_0_#ff5fa2]'
+                    ? 'bg-ink text-white border-ink shadow-[0_2px_0_#ff784f]'
                     : 'bg-white text-ink border-ink/25 hover:border-ink'
                 }`}
               >

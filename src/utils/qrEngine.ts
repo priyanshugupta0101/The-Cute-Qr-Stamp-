@@ -1062,5 +1062,5 @@ export function slugifyFilename(caption: string): string {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 36);
-  return clean ? `the-qr-stamp-${clean}` : 'the-qr-stamp';
+  return clean ? `cute-qr-stamp-${clean}` : 'cute-qr-stamp';
 }

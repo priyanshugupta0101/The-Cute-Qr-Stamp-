@@ -64,7 +64,7 @@ export function DotsTab({ config, onChange }: DotsTabProps) {
                 onClick={() => onChange({ dotStyle: st.id })}
                 className={`flex flex-col items-center gap-1.5 py-2.5 px-2 rounded-2xl border-2 transition-all ${
                   active
-                    ? 'bg-ink text-white border-ink shadow-[0_3px_0_#ff5fa2] -translate-y-0.5'
+                    ? 'bg-ink text-white border-ink shadow-[0_3px_0_#ff784f] -translate-y-0.5'
                     : 'bg-white text-ink border-ink/25 hover:border-ink'
                 }`}
               >
@@ -122,7 +122,7 @@ export function DotsTab({ config, onChange }: DotsTabProps) {
                 onClick={() => onChange({ skinMode: m.id })}
                 className={`px-2.5 py-2 rounded-2xl border-2 text-center transition-all ${
                   active
-                    ? 'bg-butter border-ink text-ink shadow-[0_2px_0_#15141a]'
+                    ? 'bg-butter border-ink text-ink shadow-[0_2px_0_#1e1635]'
                     : 'bg-white border-ink/20 text-ink/80 hover:border-ink'
                 }`}
               >
@@ -166,7 +166,7 @@ export function DotsTab({ config, onChange }: DotsTabProps) {
               type="checkbox"
               checked={config.lockPatterns}
               onChange={(e) => onChange({ lockPatterns: e.target.checked })}
-              className="w-4.5 h-4.5 accent-[#ff5fa2] rounded cursor-pointer"
+              className="w-4.5 h-4.5 accent-[#ff784f] rounded cursor-pointer"
             />
           </label>
         </div>
@@ -344,7 +344,7 @@ export function DotsTab({ config, onChange }: DotsTabProps) {
 }
 
 function DotGlyph({ style, active }: { style: DotStyle; active: boolean }) {
-  const fill = active ? '#ffffff' : '#15141a';
+  const fill = active ? '#ffffff' : '#1e1635';
   return (
     <svg viewBox="0 0 28 28" className="w-6 h-6" aria-hidden="true">
       {style === 'dots' && (

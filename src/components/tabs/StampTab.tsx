@@ -44,7 +44,7 @@ export function StampTab({ config, onChange }: StampTabProps) {
                 onClick={() => onChange({ frameStyle: opt.id })}
                 className={`py-2.5 px-2 rounded-2xl border-2 text-center transition-all ${
                   active
-                    ? 'bg-ink text-white border-ink shadow-[0_3px_0_#ff5fa2] -translate-y-0.5'
+                    ? 'bg-ink text-white border-ink shadow-[0_3px_0_#ff784f] -translate-y-0.5'
                     : 'bg-white text-ink border-ink/25 hover:border-ink'
                 }`}
               >
@@ -123,7 +123,7 @@ export function StampTab({ config, onChange }: StampTabProps) {
                 onClick={() => onChange({ inkColor: sw.hex })}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border-2 text-xs font-bold transition-all ${
                   active
-                    ? 'border-ink bg-butter/50 shadow-[0_2px_0_#15141a]'
+                    ? 'border-ink bg-butter/50 shadow-[0_2px_0_#1e1635]'
                     : 'border-ink/20 bg-white hover:border-ink'
                 }`}
               >
@@ -152,7 +152,7 @@ export function StampTab({ config, onChange }: StampTabProps) {
                   type="checkbox"
                   checked={config.showCaption}
                   onChange={(e) => onChange({ showCaption: e.target.checked })}
-                  className="w-4 h-4 accent-[#ff5fa2]"
+                  className="w-4 h-4 accent-[#ff784f]"
                 />
                 <span>Show</span>
               </label>
@@ -195,7 +195,7 @@ export function StampTab({ config, onChange }: StampTabProps) {
                   type="checkbox"
                   checked={config.showTag}
                   onChange={(e) => onChange({ showTag: e.target.checked })}
-                  className="w-4 h-4 accent-[#ff5fa2]"
+                  className="w-4 h-4 accent-[#ff784f]"
                 />
                 <span>Show</span>
               </label>
@@ -312,7 +312,7 @@ export function StampTab({ config, onChange }: StampTabProps) {
                 type="checkbox"
                 checked={config.showInnerBorder}
                 onChange={(e) => onChange({ showInnerBorder: e.target.checked })}
-                className="w-4 h-4 accent-[#ff5fa2]"
+                className="w-4 h-4 accent-[#ff784f]"
               />
               <span>Inner ink border</span>
             </label>
@@ -321,7 +321,7 @@ export function StampTab({ config, onChange }: StampTabProps) {
                 type="checkbox"
                 checked={config.tiltPreview}
                 onChange={(e) => onChange({ tiltPreview: e.target.checked })}
-                className="w-4 h-4 accent-[#ff5fa2]"
+                className="w-4 h-4 accent-[#ff784f]"
               />
               <span>Cute tilted preview</span>
             </label>

@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Check, Copy, Download, FileCode2 } from 'lucide-react';
 import { ControlPanel } from './components/ControlPanel';
 import { Header } from './components/Header';
 import { StampPreview } from './components/StampPreview';
 import { DEFAULT_CONFIG, StampConfig, TabId } from './types';
 import {
   buildStampSvg,
-  evaluateScanReport,
   generateQrMatrix,
   renderQrStampToCanvas,
   slugifyFilename,
@@ -21,6 +21,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>('link');
   const [uploadedImgEl, setUploadedImgEl] = useState<HTMLImageElement | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
   const toastTimerRef = useRef<number | null>(null);
 
   const showToast = useCallback((message: string) => {
@@ -159,7 +160,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [handleUndo, handleRedo]);
 
-  // Generate QR matrix & scan report
+  // Generate QR matrix
   const matrix = useMemo(() => {
     try {
       return generateQrMatrix(config.text, config.errorCorrection);
@@ -167,8 +168,6 @@ export default function App() {
       return generateQrMatrix('https://example.com', config.errorCorrection);
     }
   }, [config.text, config.errorCorrection]);
-
-  const scanReport = useMemo(() => evaluateScanReport(config), [config]);
 
   const handleDownloadPng = useCallback(() => {
     const exportCanvas = document.createElement('canvas');
@@ -200,7 +199,7 @@ export default function App() {
     showToast('Saved SVG stamp');
   }, [matrix, config, uploadedImgEl, showToast]);
 
-  const handleCopyPng = useCallback(async (): Promise<boolean> => {
+  const handleCopyPng = useCallback(async () => {
     try {
       const exportCanvas = document.createElement('canvas');
       renderQrStampToCanvas(exportCanvas, matrix, config, {
@@ -212,21 +211,21 @@ export default function App() {
       );
       if (!blob || !navigator.clipboard || !window.ClipboardItem) {
         showToast('Use Download PNG in this browser');
-        return false;
+        return;
       }
       await navigator.clipboard.write([
         new window.ClipboardItem({ 'image/png': blob }),
       ]);
+      setCopied(true);
       showToast('Copied image to clipboard');
-      return true;
+      window.setTimeout(() => setCopied(false), 1800);
     } catch {
       showToast('Use Download PNG in this browser');
-      return false;
     }
   }, [matrix, config, uploadedImgEl, showToast]);
 
   return (
-    <div className="min-h-screen bg-cream text-ink pb-12">
+    <div className="min-h-screen text-ink pb-14">
       <Header
         canUndo={past.length > 0}
         canRedo={future.length > 0}
@@ -235,19 +234,15 @@ export default function App() {
         onSurprise={handleSurprise}
       />
 
-      <main className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 pt-3">
+      <main className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 pt-3 space-y-6">
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,1fr)] gap-6 lg:gap-7 items-start">
-          {/* Left: Sticky adorable QR Stamp preview + download buttons */}
+          {/* Left: Sticky fresh mint QR Stamp preview */}
           <div className="lg:sticky lg:top-5">
             <StampPreview
               config={config}
               matrix={matrix}
               uploadedImgEl={uploadedImgEl}
-              scanReport={scanReport}
               onImageDrop={handleImageFile}
-              onDownloadPng={handleDownloadPng}
-              onDownloadSvg={handleDownloadSvg}
-              onCopyPng={handleCopyPng}
             />
           </div>
 
@@ -264,6 +259,59 @@ export default function App() {
             />
           </div>
         </div>
+
+        {/* Last section: Download PNG / Save SVG / Copy bar */}
+        <section
+          aria-label="Download options"
+          className="ink-card rounded-[28px] bg-white p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4"
+        >
+          <div className="px-1">
+            <h2 className="font-display text-lg sm:text-xl font-bold text-ink">
+              Save your stamp
+            </h2>
+            <p className="text-xs sm:text-sm text-ink/65">
+              Export high-res PNG, vector SVG, or copy straight to clipboard.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={handleDownloadPng}
+              className="ink-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-stamp-pink text-ink font-display font-bold text-base whitespace-nowrap"
+            >
+              <Download className="w-4.5 h-4.5 stroke-[2.75]" />
+              <span>Download PNG</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleDownloadSvg}
+              className="ink-btn inline-flex items-center justify-center gap-1.5 px-4 py-3.5 rounded-2xl bg-butter text-ink font-display font-bold text-sm whitespace-nowrap shrink-0"
+            >
+              <FileCode2 className="w-4 h-4 stroke-[2.5]" />
+              <span>Save SVG</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleCopyPng}
+              className="ink-btn inline-flex items-center justify-center gap-1.5 px-4 py-3.5 rounded-2xl bg-cream text-ink font-display font-bold text-sm whitespace-nowrap shrink-0"
+            >
+              {copied ? (
+                <>
+                  <Check className="w-4 h-4 stroke-[2.75] text-[#146c43]" />
+                  <span>Copied</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-4 h-4 stroke-[2.5]" />
+                  <span>Copy</span>
+                </>
+              )}
+            </button>
+          </div>
+        </section>
       </main>
 
       {/* Subtle ephemeral toast */}
@@ -271,7 +319,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-ink text-white font-display font-semibold text-sm shadow-[0_3px_0_#ff5fa2] whitespace-nowrap"
+          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-ink text-white font-display font-semibold text-sm shadow-[0_3px_0_#ff784f] whitespace-nowrap"
         >
           {toast}
         </div>

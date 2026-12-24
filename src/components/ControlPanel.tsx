@@ -31,9 +31,9 @@ export function ControlPanel({
   onSurprise,
 }: ControlPanelProps) {
   return (
-    <section className="ink-card rounded-[28px] bg-white overflow-hidden">
-      {/* Segmented pill tab bar matching the screenshot */}
-      <div className="p-2.5 bg-[#f4f1ea] border-b-[2.5px] border-ink">
+    <section className="ink-card rounded-[30px] bg-white overflow-hidden">
+      {/* Fresh lilac-tinted rounded-square tab tray */}
+      <div className="p-2.5 bg-[#ebe6fa] border-b-[2.5px] border-ink">
         <div
           role="tablist"
           aria-label="QR stamp customization tabs"
@@ -48,10 +48,10 @@ export function ControlPanel({
                 type="button"
                 aria-selected={active}
                 onClick={() => onTabChange(tab.id)}
-                className={`py-2.5 px-2 rounded-full border-2 font-display font-bold text-sm transition-all whitespace-nowrap ${
+                className={`py-2.5 px-2 rounded-2xl border-2 font-display font-bold text-sm transition-all whitespace-nowrap ${
                   active
-                    ? 'bg-ink text-white border-ink shadow-[0_2px_0_#ff5fa2]'
-                    : 'bg-white text-ink border-ink hover:bg-butter/40'
+                    ? 'bg-stamp-pink text-ink border-ink shadow-[0_3px_0_#1e1635] -translate-y-0.5'
+                    : 'bg-white text-ink/85 border-ink/25 hover:border-ink hover:bg-butter/40'
                 }`}
               >
                 {tab.label}

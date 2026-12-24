@@ -94,8 +94,8 @@ export const DEFAULT_CONFIG: StampConfig = {
   spotlightY: 50,
 
   frameStyle: 'stamp',
-  paperColor: '#e6f8e2',
-  inkColor: '#15141a',
+  paperColor: '#fff7e6',
+  inkColor: '#1e1635',
   showCaption: true,
   caption: 'scan me bestie',
   showTag: true,
@@ -160,8 +160,8 @@ export const ART_TEMPLATES: ArtTemplateMeta[] = [
     id: 'sunset',
     label: 'Sunset',
     previewBg: 'linear-gradient(180deg, #ff7ec2 0%, #ffc48f 58%, #1d46e8 58%, #0e32cc 100%)',
-    suggestedPaper: '#e6f8e2',
-    suggestedInk: '#15141a',
+    suggestedPaper: '#fff7e6',
+    suggestedInk: '#1e1635',
   },
   {
     id: 'strawberry',

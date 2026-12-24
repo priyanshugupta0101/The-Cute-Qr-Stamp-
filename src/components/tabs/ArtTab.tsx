@@ -109,7 +109,7 @@ export function ArtTab({
                 }
                 className={`group flex flex-col items-center gap-1.5 p-1.5 rounded-2xl border-2 transition-all ${
                   active
-                    ? 'border-ink bg-butter/40 shadow-[0_3px_0_#15141a] -translate-y-0.5'
+                    ? 'border-ink bg-butter/40 shadow-[0_3px_0_#1e1635] -translate-y-0.5'
                     : 'border-ink/20 bg-white hover:border-ink'
                 }`}
               >
