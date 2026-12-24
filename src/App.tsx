@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Copy, Download, FileCode2 } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Download, FileCode2 } from 'lucide-react';
 import { ControlPanel } from './components/ControlPanel';
 import { Header } from './components/Header';
 import { StampPreview } from './components/StampPreview';
@@ -316,16 +316,28 @@ export default function App() {
 
       <footer className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 pt-8 pb-2">
         <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-2 text-center text-sm sm:text-base text-ink">
-          <span className="font-bold tracking-tight">
+          <span className="font-extrabold text-base sm:text-[1.08rem] tracking-tight text-ink">
             Made with love ❤️ by.
           </span>
-          <span className="inline-flex items-center px-4 py-1 rounded-full bg-[#ffd3c2] border-2 border-ink shadow-[0_2px_0_#1e1635] font-display font-bold text-ink -rotate-1 hover:rotate-0 transition-transform whitespace-nowrap">
-            Priyanshu Gupta
-          </span>
+          <a
+            href="https://github.com/priyanshugupta0101"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#ffd3c2] border-2 border-ink shadow-[0_2px_0_#1e1635] hover:-translate-y-0.5 hover:shadow-[0_4px_0_#1e1635] active:translate-y-0.5 active:shadow-[0_1px_0_#1e1635] font-display font-bold text-ink -rotate-1 hover:rotate-0 transition-all whitespace-nowrap"
+          >
+            <span>Priyanshu Gupta</span>
+            <ArrowUpRight className="w-4 h-4 stroke-[3] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </a>
           <span className="font-display font-bold text-ink/70">&amp;</span>
-          <span className="inline-flex items-center px-4 py-1 rounded-full bg-[#d9d0ff] border-2 border-ink shadow-[0_2px_0_#1e1635] font-display font-bold text-ink rotate-1 hover:rotate-0 transition-transform whitespace-nowrap">
-            Rishabh Gupta
-          </span>
+          <a
+            href="https://github.com/rishabhcodes5"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#d9d0ff] border-2 border-ink shadow-[0_2px_0_#1e1635] hover:-translate-y-0.5 hover:shadow-[0_4px_0_#1e1635] active:translate-y-0.5 active:shadow-[0_1px_0_#1e1635] font-display font-bold text-ink rotate-1 hover:rotate-0 transition-all whitespace-nowrap"
+          >
+            <span>Rishabh Gupta</span>
+            <ArrowUpRight className="w-4 h-4 stroke-[3] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </a>
         </div>
       </footer>
 
