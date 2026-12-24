@@ -314,6 +314,21 @@ export default function App() {
         </section>
       </main>
 
+      <footer className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 pt-8 pb-2">
+        <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-2 text-center text-sm sm:text-base text-ink">
+          <span className="font-bold tracking-tight">
+            Made with love ❤️ by.
+          </span>
+          <span className="inline-flex items-center px-4 py-1 rounded-full bg-[#ffd3c2] border-2 border-ink shadow-[0_2px_0_#1e1635] font-display font-bold text-ink -rotate-1 hover:rotate-0 transition-transform whitespace-nowrap">
+            Priyanshu Gupta
+          </span>
+          <span className="font-display font-bold text-ink/70">&amp;</span>
+          <span className="inline-flex items-center px-4 py-1 rounded-full bg-[#d9d0ff] border-2 border-ink shadow-[0_2px_0_#1e1635] font-display font-bold text-ink rotate-1 hover:rotate-0 transition-transform whitespace-nowrap">
+            Rishabh Gupta
+          </span>
+        </div>
+      </footer>
+
       {/* Subtle ephemeral toast */}
       {toast && (
         <div
