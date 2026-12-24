@@ -3,7 +3,12 @@ import { ArrowUpRight, Check, Copy, Download, FileCode2 } from 'lucide-react';
 import { ControlPanel } from '../components/controls/ControlPanel';
 import { Header } from '../components/layout/Header';
 import { StampPreview } from '../components/preview/StampPreview';
-import { DEFAULT_CONFIG } from '../constants/presets';
+import {
+  DEFAULT_CONFIG,
+  IMAGE_INACTIVITY_TTL_MS,
+  TEMP_IMAGE_ACTIVE_KEY,
+  TEMP_IMAGE_STORAGE_KEY,
+} from '../constants/presets';
 import {
   buildStampSvg,
   generateQrMatrix,
@@ -14,6 +19,68 @@ import { createSurpriseConfig } from '../lib/surprise';
 import { StampConfig, TabId } from '../types/stamp';
 
 const MAX_HISTORY = 40;
+const ACTIVITY_WRITE_THROTTLE_MS = 3000;
+
+function readStoredImage(): { dataUrl: string; lastActiveAt: number } | null {
+  try {
+    const dataUrl = window.localStorage.getItem(TEMP_IMAGE_STORAGE_KEY);
+    if (!dataUrl) return null;
+    const rawTs = window.localStorage.getItem(TEMP_IMAGE_ACTIVE_KEY);
+    const lastActiveAt = rawTs ? Number(rawTs) : 0;
+    return {
+      dataUrl,
+      lastActiveAt: Number.isFinite(lastActiveAt) ? lastActiveAt : 0,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function saveStoredImage(dataUrl: string, timestamp: number): boolean {
+  try {
+    window.localStorage.setItem(TEMP_IMAGE_STORAGE_KEY, dataUrl);
+    window.localStorage.setItem(TEMP_IMAGE_ACTIVE_KEY, String(timestamp));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function touchStoredImageTimestamp(timestamp: number) {
+  try {
+    if (window.localStorage.getItem(TEMP_IMAGE_STORAGE_KEY)) {
+      window.localStorage.setItem(TEMP_IMAGE_ACTIVE_KEY, String(timestamp));
+    }
+  } catch {
+    // Ignore storage errors (e.g. private browsing restrictions).
+  }
+}
+
+function clearStoredImage() {
+  try {
+    window.localStorage.removeItem(TEMP_IMAGE_STORAGE_KEY);
+    window.localStorage.removeItem(TEMP_IMAGE_ACTIVE_KEY);
+  } catch {
+    // Ignore storage errors.
+  }
+}
+
+function scrubImageFromHistory(
+  items: StampConfig[],
+  dataUrl: string
+): StampConfig[] {
+  return items.map((entry) =>
+    entry.uploadedImage === dataUrl
+      ? {
+          ...entry,
+          uploadedImage: null,
+          artZoom: 1,
+          artOffsetX: 0,
+          artOffsetY: 0,
+        }
+      : entry
+  );
+}
 
 export default function App() {
   const [config, setConfig] = useState<StampConfig>(DEFAULT_CONFIG);
@@ -23,7 +90,16 @@ export default function App() {
   const [uploadedImgEl, setUploadedImgEl] = useState<HTMLImageElement | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+
   const toastTimerRef = useRef<number | null>(null);
+  const configRef = useRef<StampConfig>(DEFAULT_CONFIG);
+  const pendingHistoryBaseRef = useRef<StampConfig | null>(null);
+  const activeImageDataRef = useRef<string | null>(null);
+  const inactivityTimerRef = useRef<number | null>(null);
+  const lastActiveAtRef = useRef<number>(0);
+  const lastStorageTouchRef = useRef<number>(0);
+
+  configRef.current = config;
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -34,6 +110,202 @@ export default function App() {
       setToast(null);
     }, 2000);
   }, []);
+
+  const clearInactivityTimer = useCallback(() => {
+    if (inactivityTimerRef.current !== null) {
+      window.clearTimeout(inactivityTimerRef.current);
+      inactivityTimerRef.current = null;
+    }
+  }, []);
+
+  const purgeActiveImage = useCallback(
+    (reason: 'expired' | 'manual' | 'replace') => {
+      clearInactivityTimer();
+      clearStoredImage();
+
+      const oldDataUrl = activeImageDataRef.current;
+      activeImageDataRef.current = null;
+      lastActiveAtRef.current = 0;
+      lastStorageTouchRef.current = 0;
+      if (!oldDataUrl) return;
+
+      if (pendingHistoryBaseRef.current?.uploadedImage === oldDataUrl) {
+        pendingHistoryBaseRef.current = {
+          ...pendingHistoryBaseRef.current,
+          uploadedImage: null,
+          artZoom: 1,
+          artOffsetX: 0,
+          artOffsetY: 0,
+        };
+      }
+
+      setPast((p) => scrubImageFromHistory(p, oldDataUrl));
+      setFuture((f) => scrubImageFromHistory(f, oldDataUrl));
+
+      if (reason !== 'replace' && configRef.current.uploadedImage === oldDataUrl) {
+        setConfig((prev) =>
+          prev.uploadedImage === oldDataUrl
+            ? {
+                ...prev,
+                uploadedImage: null,
+                artZoom: 1,
+                artOffsetX: 0,
+                artOffsetY: 0,
+              }
+            : prev
+        );
+        setUploadedImgEl(null);
+        if (reason === 'manual') {
+          showToast('Photo removed');
+        }
+      }
+    },
+    [clearInactivityTimer, showToast]
+  );
+
+  const scheduleInactivityCheck = useCallback(
+    (delayMs: number = IMAGE_INACTIVITY_TTL_MS) => {
+      clearInactivityTimer();
+      inactivityTimerRef.current = window.setTimeout(() => {
+        if (!activeImageDataRef.current) return;
+        const stored = readStoredImage();
+        const latestTs = Math.max(
+          lastActiveAtRef.current,
+          stored?.lastActiveAt ?? 0
+        );
+        const elapsed = Date.now() - latestTs;
+        if (elapsed >= IMAGE_INACTIVITY_TTL_MS) {
+          purgeActiveImage('expired');
+        } else {
+          // Another tab or late activity refreshed the timestamp; check again for the remaining time.
+          scheduleInactivityCheck(IMAGE_INACTIVITY_TTL_MS - elapsed);
+        }
+      }, Math.max(0, delayMs));
+    },
+    [clearInactivityTimer, purgeActiveImage]
+  );
+
+  const markUserActive = useCallback(
+    (forceWrite = false) => {
+      if (!activeImageDataRef.current) return;
+      const now = Date.now();
+      lastActiveAtRef.current = now;
+      if (forceWrite || now - lastStorageTouchRef.current >= ACTIVITY_WRITE_THROTTLE_MS) {
+        lastStorageTouchRef.current = now;
+        touchStoredImageTimestamp(now);
+      }
+      scheduleInactivityCheck(IMAGE_INACTIVITY_TTL_MS);
+    },
+    [scheduleInactivityCheck]
+  );
+
+  // On page load: restore stored photo only if user was active within the last 32s; otherwise delete it.
+  useEffect(() => {
+    const stored = readStoredImage();
+    if (stored) {
+      const elapsed = Date.now() - stored.lastActiveAt;
+      if (elapsed < IMAGE_INACTIVITY_TTL_MS) {
+        const now = Date.now();
+        activeImageDataRef.current = stored.dataUrl;
+        lastActiveAtRef.current = now;
+        lastStorageTouchRef.current = now;
+        touchStoredImageTimestamp(now);
+        setConfig((prev) => ({
+          ...prev,
+          uploadedImage: stored.dataUrl,
+          artOpacity: 100,
+          artZoom: 1,
+          artOffsetX: 0,
+          artOffsetY: 0,
+          skinMode: 'blend',
+        }));
+        scheduleInactivityCheck(IMAGE_INACTIVITY_TTL_MS);
+      } else {
+        clearStoredImage();
+      }
+    }
+
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+      clearInactivityTimer();
+    };
+  }, [clearInactivityTimer, scheduleInactivityCheck]);
+
+  // Keep the photo alive while user is active, and silently expire it 32s after deactivation.
+  useEffect(() => {
+    const onActivity = () => {
+      if (document.visibilityState !== 'visible') return;
+      markUserActive(false);
+    };
+
+    const onVisibilityChange = () => {
+      if (!activeImageDataRef.current) return;
+      if (document.visibilityState === 'hidden') {
+        // User left/switched tab: record deactivation time and start the 32s removal timer.
+        const now = Date.now();
+        lastActiveAtRef.current = now;
+        lastStorageTouchRef.current = now;
+        touchStoredImageTimestamp(now);
+        scheduleInactivityCheck(IMAGE_INACTIVITY_TTL_MS);
+        return;
+      }
+
+      // User came back to the tab: immediately remove if >32s elapsed (handles throttled background timers).
+      const stored = readStoredImage();
+      const latestTs = Math.max(
+        lastActiveAtRef.current,
+        stored?.lastActiveAt ?? 0
+      );
+      if (Date.now() - latestTs >= IMAGE_INACTIVITY_TTL_MS) {
+        purgeActiveImage('expired');
+      } else {
+        markUserActive(true);
+      }
+    };
+
+    const onPageHide = () => {
+      if (!activeImageDataRef.current) return;
+      touchStoredImageTimestamp(Date.now());
+    };
+
+    const onFocus = () => {
+      if (!activeImageDataRef.current) return;
+      const stored = readStoredImage();
+      const latestTs = Math.max(
+        lastActiveAtRef.current,
+        stored?.lastActiveAt ?? 0
+      );
+      if (Date.now() - latestTs >= IMAGE_INACTIVITY_TTL_MS) {
+        purgeActiveImage('expired');
+      } else {
+        markUserActive(true);
+      }
+    };
+
+    const events: Array<keyof WindowEventMap> = [
+      'pointermove',
+      'pointerdown',
+      'keydown',
+      'scroll',
+      'touchstart',
+      'input',
+    ];
+    events.forEach((evt) =>
+      window.addEventListener(evt, onActivity, { passive: true })
+    );
+    window.addEventListener('focus', onFocus);
+    window.addEventListener('pagehide', onPageHide);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    return () => {
+      events.forEach((evt) => window.removeEventListener(evt, onActivity));
+      window.removeEventListener('focus', onFocus);
+      window.removeEventListener('pagehide', onPageHide);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [markUserActive, purgeActiveImage, scheduleInactivityCheck]);
 
   useEffect(() => {
     if (!config.uploadedImage) {
@@ -57,41 +329,66 @@ export default function App() {
     };
   }, [config.uploadedImage, showToast]);
 
-  const updateConfig = useCallback((patch: Partial<StampConfig>) => {
-    setConfig((prev) => {
-      const next = { ...prev, ...patch };
-      setPast((p) => [...p.slice(-(MAX_HISTORY - 1)), prev]);
+  const updateConfig = useCallback(
+    (patch: Partial<StampConfig>, options?: { recordHistory?: boolean }) => {
+      const recordHistory = options?.recordHistory ?? true;
+      const current = configRef.current;
+      const next = { ...current, ...patch };
+
+      if (!recordHistory) {
+        // Remember the state before a continuous drag (e.g. color picker) so undo works in one step.
+        if (pendingHistoryBaseRef.current === null) {
+          pendingHistoryBaseRef.current = current;
+        }
+        configRef.current = next;
+        setConfig(next);
+        return;
+      }
+
+      const historyBase = pendingHistoryBaseRef.current ?? current;
+      pendingHistoryBaseRef.current = null;
+      configRef.current = next;
+      setPast((p) => [...p.slice(-(MAX_HISTORY - 1)), historyBase]);
       setFuture([]);
-      return next;
-    });
-  }, []);
+      setConfig(next);
+    },
+    []
+  );
 
   const handleUndo = useCallback(() => {
+    pendingHistoryBaseRef.current = null;
     setPast((p) => {
       if (p.length === 0) return p;
       const previous = p[p.length - 1];
-      setFuture((f) => [config, ...f.slice(0, MAX_HISTORY - 1)]);
+      const current = configRef.current;
+      setFuture((f) => [current, ...f.slice(0, MAX_HISTORY - 1)]);
+      configRef.current = previous;
       setConfig(previous);
       return p.slice(0, -1);
     });
-  }, [config]);
+  }, []);
 
   const handleRedo = useCallback(() => {
+    pendingHistoryBaseRef.current = null;
     setFuture((f) => {
       if (f.length === 0) return f;
       const next = f[0];
-      setPast((p) => [...p.slice(-(MAX_HISTORY - 1)), config]);
+      const current = configRef.current;
+      setPast((p) => [...p.slice(-(MAX_HISTORY - 1)), current]);
+      configRef.current = next;
       setConfig(next);
       return f.slice(1);
     });
-  }, [config]);
+  }, []);
 
   const handleSurprise = useCallback(() => {
-    setConfig((prev) => {
-      setPast((p) => [...p.slice(-(MAX_HISTORY - 1)), prev]);
-      setFuture([]);
-      return createSurpriseConfig(prev);
-    });
+    pendingHistoryBaseRef.current = null;
+    const current = configRef.current;
+    const next = createSurpriseConfig(current);
+    configRef.current = next;
+    setPast((p) => [...p.slice(-(MAX_HISTORY - 1)), current]);
+    setFuture([]);
+    setConfig(next);
     showToast('New stamp style!');
   }, [showToast]);
 
@@ -99,23 +396,42 @@ export default function App() {
     (file: File) => {
       const reader = new FileReader();
       reader.onload = () => {
-        if (typeof reader.result === 'string') {
-          updateConfig({
-            uploadedImage: reader.result,
-            artOpacity: 100,
-            artZoom: 1,
-            artOffsetX: 0,
-            artOffsetY: 0,
-            skinMode: 'blend',
-          });
-          setActiveTab('art');
-          showToast('Photo added to your stamp');
-        }
+        if (typeof reader.result !== 'string') return;
+        const dataUrl = reader.result;
+        const now = Date.now();
+
+        // Remove any previous stored photo before saving the new one.
+        purgeActiveImage('replace');
+        activeImageDataRef.current = dataUrl;
+        lastActiveAtRef.current = now;
+        lastStorageTouchRef.current = now;
+
+        const saved = saveStoredImage(dataUrl, now);
+
+        updateConfig({
+          uploadedImage: dataUrl,
+          artOpacity: 100,
+          artZoom: 1,
+          artOffsetX: 0,
+          artOffsetY: 0,
+          skinMode: 'blend',
+        });
+        scheduleInactivityCheck(IMAGE_INACTIVITY_TTL_MS);
+        setActiveTab('art');
+        showToast(
+          saved
+            ? 'Photo added to your stamp'
+            : 'Photo added (too large for local storage)'
+        );
       };
       reader.readAsDataURL(file);
     },
-    [updateConfig, showToast]
+    [purgeActiveImage, scheduleInactivityCheck, updateConfig, showToast]
   );
+
+  const handleRemoveImage = useCallback(() => {
+    purgeActiveImage('manual');
+  }, [purgeActiveImage]);
 
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
@@ -144,7 +460,6 @@ export default function App() {
         target &&
         (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA');
       if (isEditable) return;
-
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         if (e.shiftKey) handleRedo();
@@ -250,6 +565,7 @@ export default function App() {
               gridSize={matrix.size}
               onChange={updateConfig}
               onImageFile={handleImageFile}
+              onRemoveImage={handleRemoveImage}
               onSurprise={handleSurprise}
             />
           </div>
@@ -267,7 +583,6 @@ export default function App() {
               Export high-res PNG, vector SVG, or copy straight to clipboard.
             </p>
           </div>
-
           <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
             <button
               type="button"
@@ -277,7 +592,6 @@ export default function App() {
               <Download className="w-4.5 h-4.5 stroke-[2.75]" />
               <span>Download PNG</span>
             </button>
-
             <button
               type="button"
               onClick={handleDownloadSvg}
@@ -286,7 +600,6 @@ export default function App() {
               <FileCode2 className="w-4 h-4 stroke-[2.5]" />
               <span>Save SVG</span>
             </button>
-
             <button
               type="button"
               onClick={handleCopyPng}
