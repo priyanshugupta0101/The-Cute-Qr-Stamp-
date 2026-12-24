@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ImagePlus } from 'lucide-react';
-import { StampConfig } from '../types';
-import { QrMatrix, renderQrStampToCanvas } from '../utils/qrEngine';
+import { StampConfig } from '../../types/stamp';
+import { QrMatrix, renderQrStampToCanvas } from '../../lib/qrEngine';
 
 interface StampPreviewProps {
   config: StampConfig;
@@ -68,13 +68,11 @@ export function StampPreview({
         isDragging ? 'ring-4 ring-lilac ring-offset-2 scale-[0.995]' : ''
       }`}
     >
-      {/* Subtle dashed inner craft-mat frame */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-3 rounded-[22px] border-2 border-dashed border-ink/15"
       />
 
-      {/* Top row: kept drop/paste hint + fresh lilac matrix size badge */}
       <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2 z-10 pointer-events-none">
         <div className="px-3.5 py-1.5 rounded-xl bg-white/95 border-2 border-ink text-[12px] sm:text-xs font-semibold text-ink shadow-[0_2px_0_rgba(30,22,53,0.2)] whitespace-nowrap truncate max-w-[70%]">
           drop or paste a pic anywhere here
@@ -84,7 +82,6 @@ export function StampPreview({
         </div>
       </div>
 
-      {/* Center QR Stamp Canvas */}
       <div
         className={`relative mt-8 mb-2 flex items-center justify-center transition-transform duration-200 ease-out ${
           config.tiltPreview && config.frameStyle !== 'plain'
@@ -99,7 +96,6 @@ export function StampPreview({
         />
       </div>
 
-      {/* Drag overlay */}
       {isDragging && (
         <div className="absolute inset-0 bg-lilac/90 backdrop-blur-[2px] flex flex-col items-center justify-center gap-2 z-20 text-white">
           <ImagePlus className="w-10 h-10 stroke-[2.5]" />

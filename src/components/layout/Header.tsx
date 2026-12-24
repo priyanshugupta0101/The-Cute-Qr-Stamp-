@@ -18,14 +18,9 @@ export function Header({
   return (
     <header className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 pt-4 sm:pt-5 pb-3">
       <div className="ink-card rounded-[24px] bg-white px-4 sm:px-5 py-3 flex items-center justify-between gap-3">
-        {/* Original Cute QR Stamp brand mark (coral + lilac postcard stamp) */}
         <div className="flex items-center gap-3 min-w-0">
           <div className="shrink-0 w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-lilac border-[2.5px] border-ink shadow-[0_3px_0_#1e1635] flex items-center justify-center rotate-3">
-            <svg
-              viewBox="0 0 32 32"
-              className="w-6 h-6"
-              aria-hidden="true"
-            >
+            <svg viewBox="0 0 32 32" className="w-6 h-6" aria-hidden="true">
               <rect x="4" y="4" width="9" height="9" rx="2.5" fill="#fff7e6" stroke="#1e1635" strokeWidth="2.2" />
               <circle cx="8.5" cy="8.5" r="1.8" fill="#1e1635" />
               <rect x="19" y="4" width="9" height="9" rx="2.5" fill="#ff784f" stroke="#1e1635" strokeWidth="2.2" />
@@ -46,7 +41,6 @@ export function Header({
           </h1>
         </div>
 
-        {/* Actions: Surprise + Undo / Redo */}
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
@@ -81,7 +75,6 @@ export function Header({
         </div>
       </div>
 
-      {/* Mobile Surprise button */}
       <div className="mt-3 sm:hidden">
         <button
           type="button"

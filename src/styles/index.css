@@ -43,7 +43,6 @@
   font-family: var(--font-display);
 }
 
-/* Tactile plum-ink card elevation */
 .ink-card {
   border: 2.5px solid #1e1635;
   box-shadow: 0 5px 0 #1e1635;
@@ -72,7 +71,6 @@
   cursor: not-allowed;
 }
 
-/* Fresh icy-mint craft mat backdrop for preview stage */
 .stage-mint {
   background-color: #c2f5e6;
   background-image:
@@ -81,7 +79,6 @@
   background-size: 18px 18px, 100% 100%;
 }
 
-/* Custom chunky cute range slider in coral & plum */
 input[type="range"].stamp-slider {
   -webkit-appearance: none;
   appearance: none;

@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { ImagePlus, Shuffle, Trash2 } from 'lucide-react';
-import { ART_TEMPLATES, StampConfig } from '../../types';
+import { ART_TEMPLATES } from '../../../constants/presets';
+import { StampConfig } from '../../../types/stamp';
 
 interface ArtTabProps {
   config: StampConfig;
@@ -41,7 +42,6 @@ export function ArtTab({
         </div>
       </div>
 
-      {/* Upload + Surprise actions */}
       <div className="flex flex-wrap items-center gap-2.5">
         <input
           ref={fileRef}
@@ -87,7 +87,6 @@ export function ArtTab({
         )}
       </div>
 
-      {/* Built-in cute templates */}
       <div className="space-y-2.5">
         <span className="block text-sm font-bold text-ink">Cute templates</span>
         <div className="grid grid-cols-4 gap-2.5">
@@ -141,7 +140,6 @@ export function ArtTab({
         </div>
       </div>
 
-      {/* Image / Art tuning sliders */}
       {hasAnyArt && (
         <div className="space-y-3.5 pt-3 border-t border-ink/10">
           <div className="space-y-1.5">

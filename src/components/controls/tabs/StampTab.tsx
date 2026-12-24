@@ -1,12 +1,14 @@
 import {
   CAPTION_PRESETS,
-  FrameStyle,
   INK_SWATCHES,
   PAPER_SWATCHES,
+  TAG_PRESETS,
+} from '../../../constants/presets';
+import {
+  FrameStyle,
   PerforationShape,
   StampConfig,
-  TAG_PRESETS,
-} from '../../types';
+} from '../../../types/stamp';
 
 interface StampTabProps {
   config: StampConfig;
@@ -31,7 +33,6 @@ export function StampTab({ config, onChange }: StampTabProps) {
         </p>
       </div>
 
-      {/* Style: Stamp / Card / Plain QR */}
       <div className="space-y-2.5">
         <span className="block text-sm font-bold text-ink">Frame style</span>
         <div className="grid grid-cols-3 gap-2">
@@ -64,7 +65,6 @@ export function StampTab({ config, onChange }: StampTabProps) {
         </div>
       </div>
 
-      {/* Paper color + custom picker */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <span className="text-sm font-bold text-ink">Paper color</span>
@@ -108,7 +108,6 @@ export function StampTab({ config, onChange }: StampTabProps) {
         </div>
       </div>
 
-      {/* Ink color */}
       <div className="space-y-2">
         <span className="block text-sm font-bold text-ink">Ink color</span>
         <div className="flex flex-wrap items-center gap-2">
@@ -138,10 +137,8 @@ export function StampTab({ config, onChange }: StampTabProps) {
         </div>
       </div>
 
-      {/* Caption & Tagging (shown for Stamp & Card) */}
       {config.frameStyle !== 'plain' && (
         <div className="space-y-4 pt-4 border-t-2 border-dashed border-ink/15">
-          {/* Caption */}
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <label htmlFor="caption-input" className="text-sm font-bold text-ink">
@@ -184,7 +181,6 @@ export function StampTab({ config, onChange }: StampTabProps) {
             )}
           </div>
 
-          {/* Tag (e.g. 25¢) */}
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <label htmlFor="tag-input" className="text-sm font-bold text-ink">
@@ -227,7 +223,6 @@ export function StampTab({ config, onChange }: StampTabProps) {
             )}
           </div>
 
-          {/* Perforation controls (Stamp mode) */}
           {config.frameStyle === 'stamp' && (
             <div className="space-y-3 p-3.5 rounded-2xl bg-cream border-2 border-ink/15">
               <div className="flex items-center justify-between gap-2">
@@ -305,7 +300,6 @@ export function StampTab({ config, onChange }: StampTabProps) {
             </div>
           )}
 
-          {/* Extra frame polish toggles */}
           <div className="flex flex-wrap items-center gap-4 pt-1">
             <label className="inline-flex items-center gap-2 text-xs font-bold text-ink/85 cursor-pointer">
               <input

@@ -3,7 +3,7 @@ import {
   ErrorCorrection,
   ScanReport,
   StampConfig,
-} from '../types';
+} from '../types/stamp';
 import { drawArtTemplate, drawHeartPath, roundRectPath } from './artwork';
 
 export interface QrMatrix {
@@ -46,7 +46,6 @@ function getAlignmentCenters(version: number, size: number): Array<{ row: number
   const centers: Array<{ row: number; col: number }> = [];
   for (const r of coords) {
     for (const c of coords) {
-      // Skip corners overlapping the 3 finder patterns
       if (r <= 8 && c <= 8) continue;
       if (r <= 8 && c >= size - 9) continue;
       if (r >= size - 9 && c <= 8) continue;
@@ -79,7 +78,6 @@ export function generateQrMatrix(
   const alignmentCenters = getAlignmentCenters(version, size);
 
   const isFinderZone = (r: number, c: number) => {
-    // 8x8 corner zones including 1-module separator
     if (r <= 7 && c <= 7) return true;
     if (r <= 7 && c >= size - 8) return true;
     if (r >= size - 8 && c <= 7) return true;
@@ -198,7 +196,6 @@ function isInsideSpotlight(
   ny: number,
   config: StampConfig
 ): number {
-  // Returns 0 outside, 1 deep inside (with soft transition edge)
   if (!config.spotlightEnabled) return 0;
   const cx = config.spotlightX / 100;
   const cy = config.spotlightY / 100;
@@ -212,7 +209,6 @@ function isInsideSpotlight(
   } else if (config.spotlightShape === 'square') {
     dist = Math.max(Math.abs(dx), Math.abs(dy)) / (r * 0.92);
   } else {
-    // Heart normalized distance approximation
     const hx = dx / (r * 0.95);
     const hy = -(dy - r * 0.14) / (r * 0.95);
     const a = hx * hx + hy * hy - 0.65;
@@ -227,8 +223,7 @@ function isInsideSpotlight(
 
 function getLayoutDimensions(config: StampConfig, targetWidth: number) {
   const isPlain = config.frameStyle === 'plain';
-  const showFooter =
-    !isPlain && (config.showCaption || config.showTag);
+  const showFooter = !isPlain && (config.showCaption || config.showTag);
 
   if (isPlain) {
     const pad = targetWidth * 0.08;
@@ -289,7 +284,6 @@ export function renderQrStampToCanvas(
 
   ctx.clearRect(0, 0, width, height);
 
-  // Build offscreen artwork square canvas first (used for sampling + drawing)
   const artRes = Math.min(800, Math.round(qrSize));
   const artCanvas = document.createElement('canvas');
   artCanvas.width = artRes;
@@ -308,15 +302,12 @@ export function renderQrStampToCanvas(
     }
   }
 
-  // 1. Draw the outer stamp / card / plain paper shape onto an isolated layer
-  //    so perforations cleanly cut transparent holes without erasing anything else.
   const stampLayer = document.createElement('canvas');
   stampLayer.width = canvas.width;
   stampLayer.height = canvas.height;
   const sctx = stampLayer.getContext('2d');
   if (!sctx) return;
 
-  // Base paper fill
   sctx.fillStyle = config.paperColor;
   if (config.frameStyle === 'card') {
     const strokeW = Math.max(4, width * 0.012);
@@ -336,16 +327,15 @@ export function renderQrStampToCanvas(
     roundRectPath(sctx, 0, 0, width, height, width * 0.06);
     sctx.fill();
   } else {
-    // Stamp body
     roundRectPath(sctx, 0, 0, width, height, width * 0.016);
     sctx.fill();
   }
 
-  // Inner thin ink border line for stamp/card
   if (config.frameStyle !== 'plain' && config.showInnerBorder) {
     const borderMargin =
       config.frameStyle === 'stamp' ? innerInset : width * 0.044;
-    const borderRad = config.frameStyle === 'stamp' ? width * 0.014 : width * 0.036;
+    const borderRad =
+      config.frameStyle === 'stamp' ? width * 0.014 : width * 0.036;
     sctx.save();
     sctx.strokeStyle = config.inkColor;
     sctx.lineWidth = Math.max(2.5, width * 0.006);
@@ -361,7 +351,6 @@ export function renderQrStampToCanvas(
     sctx.restore();
   }
 
-  // 2. Render QR Artwork + Modules inside rounded square
   const qrRadius = qrSize * 0.045;
   const cellSize = qrSize / matrix.size;
   const hasArt =
@@ -372,11 +361,9 @@ export function renderQrStampToCanvas(
   roundRectPath(sctx, qrX, qrY, qrSize, qrSize, qrRadius);
   sctx.clip();
 
-  // Fill QR box base with paper color
   sctx.fillStyle = config.paperColor;
   sctx.fillRect(qrX, qrY, qrSize, qrSize);
 
-  // Draw artwork underneath when active
   if (hasArt && config.artOpacity > 0) {
     sctx.save();
     let alpha = config.artOpacity / 100;
@@ -385,8 +372,10 @@ export function renderQrStampToCanvas(
     } else if (config.skinMode === 'tinted') {
       alpha *= 0.24;
     } else {
-      // Blend skin: gently soften very busy art if scanSafety is cranked near max
-      const safetyFade = Math.max(0.58, 1 - Math.max(0, config.scanSafety - 55) * 0.0075);
+      const safetyFade = Math.max(
+        0.58,
+        1 - Math.max(0, config.scanSafety - 55) * 0.0075
+      );
       alpha *= safetyFade;
     }
     sctx.globalAlpha = alpha;
@@ -394,7 +383,6 @@ export function renderQrStampToCanvas(
     sctx.restore();
   }
 
-  // Spotlight bright halo / glow backdrop
   if (config.spotlightEnabled) {
     const scx = qrX + (config.spotlightX / 100) * qrSize;
     const scy = qrY + (config.spotlightY / 100) * qrSize;
@@ -405,14 +393,20 @@ export function renderQrStampToCanvas(
       sctx.beginPath();
       sctx.arc(scx, scy, sr, 0, Math.PI * 2);
     } else if (config.spotlightShape === 'square') {
-      roundRectPath(sctx, scx - sr * 0.9, scy - sr * 0.9, sr * 1.8, sr * 1.8, sr * 0.35);
+      roundRectPath(
+        sctx,
+        scx - sr * 0.9,
+        scy - sr * 0.9,
+        sr * 1.8,
+        sr * 1.8,
+        sr * 0.35
+      );
     } else {
       drawHeartPath(sctx, scx, scy, sr * 1.05);
     }
     sctx.clip();
 
     if (hasArt) {
-      // Restore full-clarity crisp artwork inside spotlight
       sctx.drawImage(artCanvas, qrX, qrY, qrSize, qrSize);
       if (config.spotlightMode === 'glow') {
         sctx.fillStyle = 'rgba(255,255,255,0.12)';
@@ -424,7 +418,6 @@ export function renderQrStampToCanvas(
     }
     sctx.restore();
 
-    // Soft spotlight outline ring
     sctx.save();
     sctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
     sctx.lineWidth = Math.max(2, qrSize * 0.008);
@@ -432,7 +425,14 @@ export function renderQrStampToCanvas(
       sctx.beginPath();
       sctx.arc(scx, scy, sr, 0, Math.PI * 2);
     } else if (config.spotlightShape === 'square') {
-      roundRectPath(sctx, scx - sr * 0.9, scy - sr * 0.9, sr * 1.8, sr * 1.8, sr * 0.35);
+      roundRectPath(
+        sctx,
+        scx - sr * 0.9,
+        scy - sr * 0.9,
+        sr * 1.8,
+        sr * 1.8,
+        sr * 0.35
+      );
     } else {
       drawHeartPath(sctx, scx, scy, sr * 1.05);
     }
@@ -440,11 +440,9 @@ export function renderQrStampToCanvas(
     sctx.restore();
   }
 
-  // Clear crisp paper quiet backing around finder patterns when locked
   if (config.lockPatterns) {
     sctx.fillStyle = config.paperColor;
     const fpad = cellSize * 0.14;
-    // Top-left separator box
     roundRectPath(
       sctx,
       qrX - fpad,
@@ -454,7 +452,6 @@ export function renderQrStampToCanvas(
       cellSize * 1.8
     );
     sctx.fill();
-    // Top-right separator box
     roundRectPath(
       sctx,
       qrX + (matrix.size - 8) * cellSize,
@@ -464,7 +461,6 @@ export function renderQrStampToCanvas(
       cellSize * 1.8
     );
     sctx.fill();
-    // Bottom-left separator box
     roundRectPath(
       sctx,
       qrX - fpad,
@@ -476,12 +472,10 @@ export function renderQrStampToCanvas(
     sctx.fill();
   }
 
-  // Pre-compute ink RGB for tinted mode
   const [inkR, inkG, inkB] = hexToRgb(config.inkColor);
   const [papR, papG, papB] = hexToRgb(config.paperColor);
   const safetyNorm = config.scanSafety / 100;
 
-  // Draw data & timing modules
   for (let r = 0; r < matrix.size; r++) {
     for (let c = 0; c < matrix.size; c++) {
       if (matrix.isFinderZone(r, c)) continue;
@@ -494,13 +488,10 @@ export function renderQrStampToCanvas(
       const nx = (c + 0.5) / matrix.size;
       const ny = (r + 0.5) / matrix.size;
 
-      // Spotlight factor (never affect locked timing patterns)
       const spot =
         isTiming && config.lockPatterns ? 0 : isInsideSpotlight(nx, ny, config);
 
-      if (spot > 0.75 && config.spotlightMode === 'window') {
-        continue;
-      }
+      if (spot > 0.75 && config.spotlightMode === 'window') continue;
 
       const scaleFactor =
         spot > 0
@@ -510,7 +501,6 @@ export function renderQrStampToCanvas(
           : 1;
 
       if (isTiming && config.lockPatterns) {
-        // Iconic crisp alternating dot timing strip just like the screenshot!
         sctx.fillStyle = isDark ? config.inkColor : config.paperColor;
         const tr = cellSize * 0.42;
         sctx.beginPath();
@@ -520,21 +510,18 @@ export function renderQrStampToCanvas(
       }
 
       if (!isDark) {
-        // Subtle light-module boost when art blend + scan safety are enabled
         if (hasArt && config.skinMode === 'blend' && safetyNorm > 0.08) {
           const boostAlpha = safetyNorm * 0.34 * (1 - spot);
           if (boostAlpha > 0.02) {
             sctx.fillStyle = `rgba(${papR}, ${papG}, ${papB}, ${boostAlpha.toFixed(3)})`;
-            const lr = cellSize * 0.44;
             sctx.beginPath();
-            sctx.arc(cx, cy, lr, 0, Math.PI * 2);
+            sctx.arc(cx, cy, cellSize * 0.44, 0, Math.PI * 2);
             sctx.fill();
           }
         }
         continue;
       }
 
-      // Compute dot fill color
       let fillColor = config.inkColor;
       if (config.skinMode === 'tinted' && artPixels) {
         const px = Math.min(artRes - 1, Math.floor(nx * artRes));
@@ -543,7 +530,6 @@ export function renderQrStampToCanvas(
         const ar = artPixels[idx];
         const ag = artPixels[idx + 1];
         const ab = artPixels[idx + 2];
-        // Blend art hue deeply with ink so it stays reliably dark & scannable
         const mix = 0.52 - safetyNorm * 0.25;
         const fr = Math.round(inkR * (1 - mix) + ar * 0.55 * mix);
         const fg = Math.round(inkG * (1 - mix) + ag * 0.55 * mix);
@@ -554,8 +540,12 @@ export function renderQrStampToCanvas(
       const drawSize = cellSize * config.dotSize * scaleFactor;
       sctx.fillStyle = fillColor;
 
-      // Subtle paper halo behind dark dot when art is busy and scan safety is high
-      if (hasArt && config.skinMode === 'blend' && safetyNorm > 0.78 && config.dotStyle !== 'diamond') {
+      if (
+        hasArt &&
+        config.skinMode === 'blend' &&
+        safetyNorm > 0.78 &&
+        config.dotStyle !== 'diamond'
+      ) {
         sctx.fillStyle = `rgba(${papR}, ${papG}, ${papB}, ${((safetyNorm - 0.78) * 1.4).toFixed(3)})`;
         sctx.beginPath();
         sctx.arc(cx, cy, Math.min(cellSize * 0.52, drawSize * 0.62), 0, Math.PI * 2);
@@ -567,7 +557,6 @@ export function renderQrStampToCanvas(
     }
   }
 
-  // Draw chunky cute Finder Eyes (3 corners)
   for (const fc of matrix.finderCenters) {
     drawFinderEye(
       sctx,
@@ -580,7 +569,6 @@ export function renderQrStampToCanvas(
     );
   }
 
-  // Draw Alignment Patterns (e.g. bottom-right 5x5 eye on 29x29+ QR codes)
   for (const ac of matrix.alignmentCenters) {
     drawAlignmentEye(
       sctx,
@@ -593,9 +581,8 @@ export function renderQrStampToCanvas(
     );
   }
 
-  sctx.restore(); // End QR clip
+  sctx.restore();
 
-  // 3. Draw Cute Caption & Tag/Price (stamp / card modes)
   if (config.frameStyle !== 'plain') {
     const borderMargin =
       config.frameStyle === 'stamp' ? innerInset : width * 0.044;
@@ -610,7 +597,8 @@ export function renderQrStampToCanvas(
 
     if (config.showCaption && config.caption.trim()) {
       sctx.textAlign = 'left';
-      const maxCapW = config.showTag && config.tag.trim() ? qrSize * 0.62 : qrSize * 0.96;
+      const maxCapW =
+        config.showTag && config.tag.trim() ? qrSize * 0.62 : qrSize * 0.96;
       const capFontPx = Math.round(width * 0.056);
       sctx.font = `700 ${capFontPx}px "Fredoka", "Plus Jakarta Sans", sans-serif`;
       const trimmedCap = fitCanvasText(sctx, config.caption.trim(), maxCapW);
@@ -628,7 +616,6 @@ export function renderQrStampToCanvas(
     sctx.restore();
   }
 
-  // 4. Punch crisp scalloped / round postage perforations around the stamp edges
   if (config.frameStyle === 'stamp' && config.showPerforation) {
     punchPerforations(
       sctx,
@@ -639,7 +626,6 @@ export function renderQrStampToCanvas(
     );
   }
 
-  // Transfer isolated stamp layer onto final canvas
   ctx.drawImage(stampLayer, 0, 0);
 }
 
@@ -690,8 +676,14 @@ function drawModuleShape(
       break;
     }
     case 'dots': {
-      // Soft rounded chunky dot/squircle
-      roundRectPath(ctx, cx - half * 0.9, cy - half * 0.9, size * 0.9, size * 0.9, size * 0.36);
+      roundRectPath(
+        ctx,
+        cx - half * 0.9,
+        cy - half * 0.9,
+        size * 0.9,
+        size * 0.9,
+        size * 0.36
+      );
       ctx.fill();
       break;
     }
@@ -701,7 +693,6 @@ function drawModuleShape(
       break;
     }
     case 'diamond': {
-      // Crisp 4-point sparkle-diamond matching the user's sunset QR stamp!
       const outer = half * 1.12;
       const ctrl = half * 0.22;
       ctx.beginPath();
@@ -734,12 +725,10 @@ function drawFinderEye(
   const rGap = isSharp ? cellSize * 0.5 : cellSize * 1.18;
   const rCenter = isSharp ? cellSize * 0.45 : cellSize * 0.95;
 
-  // Outer ring
   ctx.fillStyle = inkColor;
   roundRectPath(ctx, x, y, outerSize, outerSize, rOuter);
   ctx.fill();
 
-  // Inner paper gap
   ctx.fillStyle = paperColor;
   roundRectPath(
     ctx,
@@ -751,7 +740,6 @@ function drawFinderEye(
   );
   ctx.fill();
 
-  // Center core
   ctx.fillStyle = inkColor;
   roundRectPath(
     ctx,
@@ -778,7 +766,14 @@ function drawAlignmentEye(
   const isSharp = dotStyle === 'square';
 
   ctx.fillStyle = inkColor;
-  roundRectPath(ctx, x, y, outerSize, outerSize, isSharp ? cellSize * 0.6 : cellSize * 1.35);
+  roundRectPath(
+    ctx,
+    x,
+    y,
+    outerSize,
+    outerSize,
+    isSharp ? cellSize * 0.6 : cellSize * 1.35
+  );
   ctx.fill();
 
   ctx.fillStyle = paperColor;
@@ -805,7 +800,6 @@ function punchPerforations(
   perfSize: number,
   shape: StampConfig['perforationShape']
 ) {
-  // Larger perfSize -> bigger, bolder holes spaced slightly further apart
   const radius = width * (0.014 + perfSize * 0.0022);
   const spacing = radius * (shape === 'scallop' ? 2.55 : 3.05);
   const inset = shape === 'scallop' ? 0 : radius * 0.16;
@@ -818,11 +812,9 @@ function punchPerforations(
   const stepX = (width - radius * 1.6) / countX;
   for (let i = 0; i <= countX; i++) {
     const px = radius * 0.8 + i * stepX;
-    // Top edge
     ctx.beginPath();
     ctx.arc(px, inset, radius, 0, Math.PI * 2);
     ctx.fill();
-    // Bottom edge
     ctx.beginPath();
     ctx.arc(px, height - inset, radius, 0, Math.PI * 2);
     ctx.fill();
@@ -832,11 +824,9 @@ function punchPerforations(
   const stepY = (height - radius * 1.6) / countY;
   for (let i = 0; i <= countY; i++) {
     const py = radius * 0.8 + i * stepY;
-    // Left edge
     ctx.beginPath();
     ctx.arc(inset, py, radius, 0, Math.PI * 2);
     ctx.fill();
-    // Right edge
     ctx.beginPath();
     ctx.arc(width - inset, py, radius, 0, Math.PI * 2);
     ctx.fill();
@@ -858,10 +848,6 @@ function fitCanvasText(
   return clipped + '…';
 }
 
-/**
- * Generates a crisp standalone SVG string (embeds rasterized artwork layer if art is enabled
- * so the downloaded SVG stays visually identical to the canvas preview).
- */
 export function buildStampSvg(
   matrix: QrMatrix,
   config: StampConfig,
@@ -877,7 +863,6 @@ export function buildStampSvg(
     Boolean(config.uploadedImage && uploadedImgEl) ||
     config.artTemplate !== 'none';
 
-  // Render clean art square data URL for SVG embedding
   let artDataUrl = '';
   if (hasArt && config.artOpacity > 0) {
     const artCanvas = document.createElement('canvas');

@@ -1,4 +1,4 @@
-import { StampConfig, TabId } from '../types';
+import { StampConfig, TabId } from '../../types/stamp';
 import { ArtTab } from './tabs/ArtTab';
 import { DotsTab } from './tabs/DotsTab';
 import { LinkTab } from './tabs/LinkTab';
@@ -32,7 +32,6 @@ export function ControlPanel({
 }: ControlPanelProps) {
   return (
     <section className="ink-card rounded-[30px] bg-white overflow-hidden">
-      {/* Fresh lilac-tinted rounded-square tab tray */}
       <div className="p-2.5 bg-[#ebe6fa] border-b-[2.5px] border-ink">
         <div
           role="tablist"
@@ -61,7 +60,6 @@ export function ControlPanel({
         </div>
       </div>
 
-      {/* Active tab content */}
       <div className="p-5 sm:p-6">
         {activeTab === 'link' && (
           <LinkTab config={config} gridSize={gridSize} onChange={onChange} />

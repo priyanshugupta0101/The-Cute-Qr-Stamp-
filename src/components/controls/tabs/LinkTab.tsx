@@ -1,5 +1,5 @@
 import { AtSign, Link2, Wifi } from 'lucide-react';
-import { ErrorCorrection, StampConfig } from '../../types';
+import { ErrorCorrection, StampConfig } from '../../../types/stamp';
 
 interface LinkTabProps {
   config: StampConfig;
@@ -30,7 +30,6 @@ export function LinkTab({ config, gridSize, onChange }: LinkTabProps) {
         </p>
       </div>
 
-      {/* Link or text input */}
       <div className="space-y-2">
         <label
           htmlFor="qr-text-input"
@@ -44,10 +43,9 @@ export function LinkTab({ config, gridSize, onChange }: LinkTabProps) {
           value={config.text}
           onChange={(e) => onChange({ text: e.target.value })}
           placeholder="https://example.com"
-          className="w-full px-4 py-3 rounded-2xl bg-white border-[2.5px] border-ink text-ink font-medium text-base placeholder:text-ink/35 transition-shadow focus:shadow-[0_3px_0_#15141a]"
+          className="w-full px-4 py-3 rounded-2xl bg-white border-[2.5px] border-ink text-ink font-medium text-base placeholder:text-ink/35 transition-shadow focus:shadow-[0_3px_0_#1e1635]"
         />
 
-        {/* Quick fill helpers */}
         <div className="flex flex-wrap items-center gap-2 pt-1">
           <button
             type="button"
@@ -76,13 +74,9 @@ export function LinkTab({ config, gridSize, onChange }: LinkTabProps) {
         </div>
       </div>
 
-      {/* Dot size quick slider */}
       <div className="space-y-2.5 pt-2 border-t border-ink/10">
         <div className="flex items-center justify-between gap-2">
-          <label
-            htmlFor="link-dot-size"
-            className="text-sm font-bold text-ink"
-          >
+          <label htmlFor="link-dot-size" className="text-sm font-bold text-ink">
             Dot size
           </label>
           <span className="text-xs font-mono font-semibold text-ink/75 tabular-nums">
@@ -101,7 +95,6 @@ export function LinkTab({ config, gridSize, onChange }: LinkTabProps) {
         />
       </div>
 
-      {/* Error correction / grid density */}
       <div className="space-y-2.5 pt-2 border-t border-ink/10">
         <div className="flex items-center justify-between gap-2">
           <span className="text-sm font-bold text-ink">Grid & safety level</span>

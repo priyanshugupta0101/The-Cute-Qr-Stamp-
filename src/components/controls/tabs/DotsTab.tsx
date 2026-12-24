@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react';
 import {
   Circle,
   Heart,
@@ -12,7 +13,7 @@ import {
   SpotlightMode,
   SpotlightShape,
   StampConfig,
-} from '../../types';
+} from '../../../types/stamp';
 
 interface DotsTabProps {
   config: StampConfig;
@@ -51,7 +52,6 @@ export function DotsTab({ config, onChange }: DotsTabProps) {
         </p>
       </div>
 
-      {/* Dot Style selector */}
       <div className="space-y-2.5">
         <span className="block text-sm font-bold text-ink">Dot style</span>
         <div className="grid grid-cols-4 gap-2">
@@ -78,7 +78,6 @@ export function DotsTab({ config, onChange }: DotsTabProps) {
         </div>
       </div>
 
-      {/* Dot Size Slider */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <label htmlFor="dots-size-slider" className="text-sm font-bold text-ink">
@@ -104,14 +103,12 @@ export function DotsTab({ config, onChange }: DotsTabProps) {
         </div>
       </div>
 
-      {/* Skin Section */}
       <div className="space-y-4 pt-4 border-t-2 border-dashed border-ink/15">
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-stamp-pink stroke-[2.5]" />
           <h3 className="font-display text-lg font-bold text-ink">Skin</h3>
         </div>
 
-        {/* Ink Skin Mode */}
         <div className="grid grid-cols-3 gap-2">
           {SKIN_MODES.map((m) => {
             const active = config.skinMode === m.id;
@@ -133,7 +130,6 @@ export function DotsTab({ config, onChange }: DotsTabProps) {
           })}
         </div>
 
-        {/* Scan Safety */}
         <div className="space-y-2.5 p-3.5 rounded-2xl bg-cream border-2 border-ink/15">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
@@ -171,7 +167,6 @@ export function DotsTab({ config, onChange }: DotsTabProps) {
           </label>
         </div>
 
-        {/* Spotlight + Spotlight Settings */}
         <div className="space-y-3 p-3.5 rounded-2xl bg-cream border-2 border-ink/15">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
@@ -199,7 +194,6 @@ export function DotsTab({ config, onChange }: DotsTabProps) {
 
           {config.spotlightEnabled && (
             <div className="space-y-3.5 pt-2 border-t border-ink/10">
-              {/* Spotlight Mode */}
               <div className="grid grid-cols-2 gap-2">
                 {(
                   [
@@ -225,7 +219,6 @@ export function DotsTab({ config, onChange }: DotsTabProps) {
                 })}
               </div>
 
-              {/* Spotlight Shape */}
               <div className="space-y-1.5">
                 <span className="block text-xs font-bold text-ink/80">
                   Shape
@@ -239,7 +232,7 @@ export function DotsTab({ config, onChange }: DotsTabProps) {
                     ] as Array<{
                       id: SpotlightShape;
                       label: string;
-                      Icon: React.ComponentType<{ className?: string }>;
+                      Icon: ComponentType<{ className?: string }>;
                     }>
                   ).map(({ id, label, Icon }) => {
                     const active = config.spotlightShape === id;
@@ -262,7 +255,6 @@ export function DotsTab({ config, onChange }: DotsTabProps) {
                 </div>
               </div>
 
-              {/* Spotlight Size */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs font-bold text-ink">
                   <label htmlFor="spot-size">Spotlight size</label>
@@ -284,7 +276,6 @@ export function DotsTab({ config, onChange }: DotsTabProps) {
                 />
               </div>
 
-              {/* Spotlight Position X & Y */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs font-bold text-ink">

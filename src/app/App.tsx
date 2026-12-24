@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, Check, Copy, Download, FileCode2 } from 'lucide-react';
-import { ControlPanel } from './components/ControlPanel';
-import { Header } from './components/Header';
-import { StampPreview } from './components/StampPreview';
-import { DEFAULT_CONFIG, StampConfig, TabId } from './types';
+import { ControlPanel } from '../components/controls/ControlPanel';
+import { Header } from '../components/layout/Header';
+import { StampPreview } from '../components/preview/StampPreview';
+import { DEFAULT_CONFIG } from '../constants/presets';
 import {
   buildStampSvg,
   generateQrMatrix,
   renderQrStampToCanvas,
   slugifyFilename,
-} from './utils/qrEngine';
-import { createSurpriseConfig } from './utils/surprise';
+} from '../lib/qrEngine';
+import { createSurpriseConfig } from '../lib/surprise';
+import { StampConfig, TabId } from '../types/stamp';
 
 const MAX_HISTORY = 40;
 
@@ -34,7 +35,6 @@ export default function App() {
     }, 2000);
   }, []);
 
-  // Load uploaded image data URL into an HTMLImageElement whenever it changes
   useEffect(() => {
     if (!config.uploadedImage) {
       setUploadedImgEl(null);
@@ -117,7 +117,6 @@ export default function App() {
     [updateConfig, showToast]
   );
 
-  // Global paste handler ("drop or paste a pic anywhere here")
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
       const items = e.clipboardData?.items;
@@ -138,7 +137,6 @@ export default function App() {
     return () => window.removeEventListener('paste', onPaste);
   }, [handleImageFile]);
 
-  // Global Undo / Redo shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -160,7 +158,6 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [handleUndo, handleRedo]);
 
-  // Generate QR matrix
   const matrix = useMemo(() => {
     try {
       return generateQrMatrix(config.text, config.errorCorrection);
@@ -236,7 +233,6 @@ export default function App() {
 
       <main className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 pt-3 space-y-6">
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,1fr)] gap-6 lg:gap-7 items-start">
-          {/* Left: Sticky fresh mint QR Stamp preview */}
           <div className="lg:sticky lg:top-5">
             <StampPreview
               config={config}
@@ -246,7 +242,6 @@ export default function App() {
             />
           </div>
 
-          {/* Right: 4-tab customizer card */}
           <div>
             <ControlPanel
               activeTab={activeTab}
@@ -260,7 +255,6 @@ export default function App() {
           </div>
         </div>
 
-        {/* Last section: Download PNG / Save SVG / Copy bar */}
         <section
           aria-label="Download options"
           className="ink-card rounded-[28px] bg-white p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4"
@@ -341,7 +335,6 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Subtle ephemeral toast */}
       {toast && (
         <div
           role="status"

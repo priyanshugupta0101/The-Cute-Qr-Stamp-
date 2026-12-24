@@ -1,12 +1,14 @@
 import {
   ART_TEMPLATES,
   CAPTION_PRESETS,
+  TAG_PRESETS,
+} from '../constants/presets';
+import {
   DotStyle,
   FrameStyle,
   PerforationShape,
   StampConfig,
-  TAG_PRESETS,
-} from '../types';
+} from '../types/stamp';
 
 function pick<T>(items: T[]): T {
   return items[Math.floor(Math.random() * items.length)];
@@ -14,16 +16,12 @@ function pick<T>(items: T[]): T {
 
 export function createSurpriseConfig(prev: StampConfig): StampConfig {
   const templates = ART_TEMPLATES.filter((t) => t.id !== 'none');
-  const chosenArt = pick(
-    templates.filter((t) => t.id !== prev.artTemplate)
-  );
+  const chosenArt = pick(templates.filter((t) => t.id !== prev.artTemplate));
   const dotStyles: DotStyle[] = ['dots', 'square', 'circle', 'diamond'];
   const frameStyles: FrameStyle[] = ['stamp', 'stamp', 'card', 'stamp'];
   const perfShapes: PerforationShape[] = ['round', 'scallop'];
 
-  const nextCaption = pick(
-    CAPTION_PRESETS.filter((c) => c !== prev.caption)
-  );
+  const nextCaption = pick(CAPTION_PRESETS.filter((c) => c !== prev.caption));
   const nextTag = pick(TAG_PRESETS.filter((t) => t !== prev.tag));
 
   return {
