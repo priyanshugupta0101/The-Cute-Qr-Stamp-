@@ -2,13 +2,39 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import { defineConfig } from 'vite';
+
+function resolveSiteUrl(): string {
+  const vercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (vercelProd) {
+    return vercelProd.startsWith('http') ? vercelProd.replace(/\/$/, '') : `https://${vercelProd}`;
+  }
+  const vercelUrl = process.env.VERCEL_URL?.trim();
+  if (vercelUrl) {
+    return vercelUrl.startsWith('http') ? vercelUrl.replace(/\/$/, '') : `https://${vercelUrl}`;
+  }
+  const appUrl = process.env.APP_URL?.trim();
+  if (appUrl && appUrl.startsWith('http')) {
+    return appUrl.replace(/\/$/, '');
+  }
+  return '';
+}
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
+      // Injects the deployed HTTPS origin into OpenGraph, Twitter Card, and
+      // canonical tags at build time so WhatsApp, Telegram, Discord, Slack,
+      // and X/Twitter always fetch an absolute URL for /og-preview.jpg.
+      {
+        name: 'inject-social-meta-urls',
+        transformIndexHtml(html: string): string {
+          const siteUrl = resolveSiteUrl();
+          return html.replaceAll('__SITE_URL__', siteUrl);
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
@@ -23,7 +49,7 @@ export default defineConfig(() => {
           const srcAssets = path.resolve(__dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+            fs.cpSync(srcAssets, distAssets, { recursive: true, force: true });
           }
         },
       },
