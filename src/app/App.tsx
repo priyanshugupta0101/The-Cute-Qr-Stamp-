@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { ArrowUpRight, Check, Copy, Download, FileCode2 } from 'lucide-react';
 import { ControlPanel } from '../components/controls/ControlPanel';
 import { Header } from '../components/layout/Header';
@@ -537,7 +538,9 @@ export default function App() {
   }, [matrix, config, uploadedImgEl, showToast]);
 
   return (
-    <div className="min-h-screen text-ink pb-14">
+    <>
+      <Analytics />
+      <div className="min-h-screen text-ink pb-14">
       <Header
         canUndo={past.length > 0}
         canRedo={future.length > 0}
@@ -657,6 +660,7 @@ export default function App() {
           {toast}
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }
