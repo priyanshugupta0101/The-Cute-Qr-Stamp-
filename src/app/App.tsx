@@ -3,6 +3,7 @@ import { Analytics } from '@vercel/analytics/react';
 import { ArrowUpRight, Check, Copy, Download, FileCode2, Share2 } from 'lucide-react';
 import { ControlPanel } from '../components/controls/ControlPanel';
 import { Header } from '../components/layout/Header';
+import { CoffeeModal } from '../components/modals/CoffeeModal';
 import { StampPreview } from '../components/preview/StampPreview';
 import { ShareModal } from '../components/share/ShareModal';
 import {
@@ -92,6 +93,7 @@ export default function App() {
   const [uploadedImgEl, setUploadedImgEl] = useState<HTMLImageElement | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [isCoffeeOpen, setIsCoffeeOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
 
   const toastTimerRef = useRef<number | null>(null);
@@ -498,6 +500,7 @@ export default function App() {
     a.click();
     a.remove();
     showToast('Saved PNG stamp');
+    setIsCoffeeOpen(true);
   }, [matrix, config, uploadedImgEl, showToast]);
 
   const handleDownloadSvg = useCallback(() => {
@@ -512,6 +515,7 @@ export default function App() {
     a.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast('Saved SVG stamp');
+    setIsCoffeeOpen(true);
   }, [matrix, config, uploadedImgEl, showToast]);
 
   const handleCopyPng = useCallback(async () => {
@@ -668,6 +672,12 @@ export default function App() {
         matrix={matrix}
         uploadedImgEl={uploadedImgEl}
         onNotify={showToast}
+      />
+
+      <CoffeeModal
+        open={isCoffeeOpen}
+        onClose={() => setIsCoffeeOpen(false)}
+        onShowToast={showToast}
       />
 
       {toast && (
