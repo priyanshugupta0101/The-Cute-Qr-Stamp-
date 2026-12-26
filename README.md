@@ -104,7 +104,7 @@ Every stamp has its own personality — mix bright artwork, chunky dot shapes, p
 <div align="center">
 
 <a href="https://thecuteqrstamp.vercel.app/?coffee=1">
-  <img src="./docs/buy-me-a-coffee.svg" alt="Buy me a coffee via UPI — 7304180637@fam" width="760" />
+  <img src="./docs/buy-me-a-coffee.svg" alt="Buy me a coffee via UPI — 7304180637@fam" width="100%" />
 </a>
 
 <br />
