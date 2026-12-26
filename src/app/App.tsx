@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Analytics } from '@vercel/analytics/react';
-import { ArrowUpRight, Check, Copy, Download, FileCode2 } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Download, FileCode2, Share2 } from 'lucide-react';
 import { ControlPanel } from '../components/controls/ControlPanel';
 import { Header } from '../components/layout/Header';
 import { StampPreview } from '../components/preview/StampPreview';
+import { ShareModal } from '../components/share/ShareModal';
 import {
   DEFAULT_CONFIG,
   IMAGE_INACTIVITY_TTL_MS,
@@ -90,7 +91,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>('link');
   const [uploadedImgEl, setUploadedImgEl] = useState<HTMLImageElement | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState(false);   const [isShareOpen, setIsShareOpen] = useState(false);
 
   const toastTimerRef = useRef<number | null>(null);
   const configRef = useRef<StampConfig>(DEFAULT_CONFIG);
