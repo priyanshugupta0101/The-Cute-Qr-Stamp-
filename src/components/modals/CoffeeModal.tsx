@@ -1,52 +1,30 @@
-import { MouseEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { MouseEvent, useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import {
   ArrowLeft,
   Check,
   Coffee,
   Copy,
-  QrCode,
-  Smartphone,
+  Download,
   X,
 } from 'lucide-react';
 
 const UPI_ID = '7304180637@fam';
 const PAYEE_NAME = 'Priyanshu Gupta';
 const PAYMENT_NOTE = 'Coffee for Cute QR Stamp';
-const PRESET_AMOUNTS = [5, 10, 20, 50, 100];
-const MAX_AMOUNT = 100000;
+const UPI_QR_URL =
+  `upi://pay?pa=${UPI_ID}` +
+  `&pn=${encodeURIComponent(PAYEE_NAME)}` +
+  `&cu=INR` +
+  `&tn=${encodeURIComponent(PAYMENT_NOTE)}`;
+
+type ModalStep = 'prompt' | 'pay';
 
 interface CoffeeModalProps {
   open: boolean;
   initialStep?: ModalStep;
   onClose: () => void;
   onShowToast: (message: string) => void;
-}
-
-type ModalStep = 'prompt' | 'pay';
-
-function parseAmount(raw: string): number | null {
-  const trimmed = raw.trim();
-  if (!trimmed) return null;
-  const num = Number(trimmed);
-  if (!Number.isFinite(num) || num <= 0 || num > MAX_AMOUNT) return null;
-  return num;
-}
-
-function formatUpiAmount(amount: number): string {
-  const fixed = amount.toFixed(2);
-  return fixed.endsWith('.00') ? String(Math.round(amount)) : fixed;
-}
-
-function buildUpiUrl(amount: number): string {
-  const formatted = formatUpiAmount(amount);
-  return (
-    `upi://pay?pa=${UPI_ID}` +
-    `&pn=${encodeURIComponent(PAYEE_NAME)}` +
-    `&am=${encodeURIComponent(formatted)}` +
-    `&cu=INR` +
-    `&tn=${encodeURIComponent(PAYMENT_NOTE)}`
-  );
 }
 
 export function CoffeeModal({
@@ -56,29 +34,19 @@ export function CoffeeModal({
   onShowToast,
 }: CoffeeModalProps) {
   const [step, setStep] = useState<ModalStep>(initialStep);
-  const [amountInput, setAmountInput] = useState('5');
-  const [error, setError] = useState<string | null>(null);
   const [upiCopied, setUpiCopied] = useState(false);
-  const [showQr, setShowQr] = useState(false);
+  const [qrDownloaded, setQrDownloaded] = useState(false);
 
-  const amountInputRef = useRef<HTMLInputElement | null>(null);
   const qrCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const copyTimerRef = useRef<number | null>(null);
-
-  const parsedAmount = useMemo(() => parseAmount(amountInput), [amountInput]);
-  const upiUrl = useMemo(
-    () => (parsedAmount !== null ? buildUpiUrl(parsedAmount) : null),
-    [parsedAmount]
-  );
+  const downloadTimerRef = useRef<number | null>(null);
 
   // Reset modal state every time it opens
   useEffect(() => {
     if (!open) return;
     setStep(initialStep);
-    setAmountInput('5');
-    setError(null);
     setUpiCopied(false);
-    setShowQr(false);
+    setQrDownloaded(false);
   }, [open, initialStep]);
 
   // Close on Escape key & lock body scroll while open
@@ -105,25 +73,18 @@ export function CoffeeModal({
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);
       }
+      if (downloadTimerRef.current !== null) {
+        window.clearTimeout(downloadTimerRef.current);
+      }
     };
   }, []);
 
-  // Focus amount input when entering pay step
+  // Render crisp scannable UPI QR code whenever the pay step is visible
   useEffect(() => {
-    if (open && step === 'pay') {
-      const id = window.setTimeout(() => amountInputRef.current?.focus(), 40);
-      return () => window.clearTimeout(id);
-    }
-  }, [open, step]);
-
-  // Render scannable UPI QR code for desktop users
-  useEffect(() => {
-    if (!open || step !== 'pay' || !showQr || !upiUrl || !qrCanvasRef.current) {
-      return;
-    }
-    QRCode.toCanvas(qrCanvasRef.current, upiUrl, {
-      width: 172,
-      margin: 2,
+    if (!open || step !== 'pay' || !qrCanvasRef.current) return;
+    QRCode.toCanvas(qrCanvasRef.current, UPI_QR_URL, {
+      width: 192,
+      margin: 3,
       color: {
         dark: '#1e1635',
         light: '#ffffff',
@@ -132,7 +93,7 @@ export function CoffeeModal({
     }).catch(() => {
       // Silently ignore QR render failures
     });
-  }, [open, step, showQr, upiUrl]);
+  }, [open, step]);
 
   if (!open) return null;
 
@@ -140,26 +101,6 @@ export function CoffeeModal({
     if (e.target === e.currentTarget) {
       onClose();
     }
-  };
-
-  const handleAmountChange = (value: string) => {
-    setAmountInput(value);
-    if (error) setError(null);
-  };
-
-  const handlePresetClick = (preset: number) => {
-    setAmountInput(String(preset));
-    setError(null);
-  };
-
-  const handlePayClick = (e: MouseEvent<HTMLAnchorElement>) => {
-    if (parsedAmount === null || !upiUrl) {
-      e.preventDefault();
-      setError(`Please enter an amount between ₹1 and ₹${MAX_AMOUNT.toLocaleString('en-IN')}.`);
-      amountInputRef.current?.focus();
-      return;
-    }
-    onShowToast(`Opening UPI app for ₹${formatUpiAmount(parsedAmount)}…`);
   };
 
   const handleCopyUpi = async () => {
@@ -170,9 +111,93 @@ export function CoffeeModal({
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);
       }
-      copyTimerRef.current = window.setTimeout(() => setUpiCopied(false), 1800);
+      copyTimerRef.current = window.setTimeout(() => setUpiCopied(false), 2000);
     } catch {
       onShowToast('Could not copy UPI ID');
+    }
+  };
+
+  const handleDownloadQr = async () => {
+    try {
+      const qrCanvas = document.createElement('canvas');
+      await QRCode.toCanvas(qrCanvas, UPI_QR_URL, {
+        width: 440,
+        margin: 4,
+        color: {
+          dark: '#1e1635',
+          light: '#ffffff',
+        },
+        errorCorrectionLevel: 'M',
+      });
+
+      const card = document.createElement('canvas');
+      card.width = 600;
+      card.height = 736;
+      const ctx = card.getContext('2d');
+      if (!ctx) {
+        onShowToast('Could not create QR image');
+        return;
+      }
+
+      // Clean white background with crisp deep-plum frame for easy gallery scanning
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, card.width, card.height);
+
+      ctx.strokeStyle = '#1e1635';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.roundRect(24, 24, card.width - 48, card.height - 48, 36);
+      ctx.stroke();
+
+      // Header text
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#1e1635';
+      ctx.font = '700 36px "Fredoka", system-ui, sans-serif';
+      ctx.fillText('Buy me a coffee', card.width / 2, 92);
+
+      ctx.fillStyle = 'rgba(30, 22, 53, 0.65)';
+      ctx.font = '600 19px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.fillText('Cute QR Stamp · Scan with any UPI app', card.width / 2, 126);
+
+      // Sharp scannable QR code centered with generous quiet zone
+      const qrX = (card.width - qrCanvas.width) / 2;
+      const qrY = 152;
+      ctx.drawImage(qrCanvas, qrX, qrY);
+
+      // UPI ID badge
+      ctx.fillStyle = '#fff7e6';
+      ctx.beginPath();
+      ctx.roundRect(84, 608, card.width - 168, 66, 18);
+      ctx.fill();
+      ctx.strokeStyle = '#1e1635';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = '#1e1635';
+      ctx.font = '700 24px "JetBrains Mono", ui-monospace, monospace';
+      ctx.fillText(UPI_ID, card.width / 2, 650);
+
+      // Footer line
+      ctx.fillStyle = 'rgba(30, 22, 53, 0.62)';
+      ctx.font = '600 17px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.fillText(`${PAYEE_NAME} · Enter any amount`, card.width / 2, 700);
+
+      const url = card.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'cute-qr-stamp-coffee-upi.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+
+      setQrDownloaded(true);
+      onShowToast('UPI QR downloaded! Open it from Gallery');
+      if (downloadTimerRef.current !== null) {
+        window.clearTimeout(downloadTimerRef.current);
+      }
+      downloadTimerRef.current = window.setTimeout(() => setQrDownloaded(false), 2200);
+    } catch {
+      onShowToast('Could not download QR image');
     }
   };
 
@@ -234,10 +259,7 @@ export function CoffeeModal({
           <div className="pt-1">
             <button
               type="button"
-              onClick={() => {
-                setStep('prompt');
-                setError(null);
-              }}
+              onClick={() => setStep('prompt')}
               className="inline-flex items-center gap-1 text-xs font-display font-bold text-ink/65 hover:text-ink mb-3"
             >
               <ArrowLeft className="w-3.5 h-3.5 stroke-[2.75]" />
@@ -256,134 +278,84 @@ export function CoffeeModal({
                   Buy me a coffee
                 </h2>
                 <p className="text-xs text-ink/65">
-                  Pick or enter any amount in rupees (INR).
+                  Scan, download QR, or copy the UPI ID &amp; enter any amount.
                 </p>
               </div>
             </div>
 
-            {/* Quick amount presets */}
-            <div className="mt-4 flex flex-wrap gap-2">
-              {PRESET_AMOUNTS.map((preset) => {
-                const isSelected = parsedAmount === preset;
-                return (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => handlePresetClick(preset)}
-                    className={`px-3.5 py-1.5 rounded-xl border-2 border-ink font-display font-bold text-sm transition-all ${
-                      isSelected
-                        ? 'bg-lilac text-ink shadow-[0_2px_0_#1e1635] -translate-y-0.5'
-                        : 'bg-cream text-ink hover:bg-butter'
-                    }`}
-                  >
-                    ₹{preset}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Amount input */}
-            <div className="mt-4">
-              <label
-                htmlFor="coffee-amount-input"
-                className="block font-display text-sm font-bold text-ink mb-1.5"
-              >
-                Enter amount (₹)
-              </label>
-              <div className="relative flex items-center">
-                <span className="absolute left-3.5 font-display font-bold text-lg text-ink/70 select-none">
-                  ₹
-                </span>
-                <input
-                  ref={amountInputRef}
-                  id="coffee-amount-input"
-                  type="number"
-                  inputMode="decimal"
-                  min="1"
-                  max={MAX_AMOUNT}
-                  step="any"
-                  value={amountInput}
-                  onChange={(e) => handleAmountChange(e.target.value)}
-                  placeholder="5"
-                  aria-invalid={error ? true : undefined}
-                  className="w-full pl-9 pr-4 py-3 rounded-2xl bg-cream border-[2.5px] border-ink font-display font-bold text-lg text-ink placeholder:text-ink/35 focus:bg-white transition-colors"
+            {/* Always-visible scannable UPI QR card */}
+            <div className="mt-4 flex flex-col items-center p-3.5 rounded-[22px] stage-mint border-2 border-ink">
+              <div className="p-1.5 rounded-2xl bg-white border-2 border-ink shadow-[0_3px_0_#1e1635]">
+                <canvas
+                  ref={qrCanvasRef}
+                  className="w-[192px] h-[192px] rounded-xl block"
+                  aria-label={`UPI QR code for ${UPI_ID}`}
                 />
               </div>
-              {error && (
-                <p role="alert" className="mt-1.5 text-xs font-semibold text-[#c9332b]">
-                  {error}
-                </p>
-              )}
+              <span className="mt-2 font-display text-xs font-bold text-ink/80">
+                Scan with GPay, PhonePe, Paytm, FamPay or BHIM
+              </span>
             </div>
 
-            {/* Recipient UPI ID */}
-            <div className="mt-3.5 flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl bg-mint-paper border-2 border-ink">
+            {/* Recipient UPI ID readout */}
+            <div className="mt-3.5 flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-mint-paper border-2 border-ink">
               <div className="min-w-0">
                 <span className="block text-[10px] font-bold uppercase tracking-wider text-ink/55">
                   UPI ID ({PAYEE_NAME})
                 </span>
-                <span className="block font-mono text-xs sm:text-sm font-semibold text-ink truncate">
+                <span className="block font-mono text-sm font-bold text-ink truncate">
                   {UPI_ID}
                 </span>
               </div>
+              <span className="px-2 py-0.5 rounded-lg bg-white border-[1.5px] border-ink font-display text-[11px] font-bold text-ink shrink-0">
+                UPI
+              </span>
+            </div>
+
+            {/* Two main reliable actions: Copy UPI ID + Download QR */}
+            <div className="mt-3.5 grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={handleCopyUpi}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white border-2 border-ink font-display font-bold text-xs text-ink hover:bg-butter shrink-0 transition-colors"
+                className="ink-btn inline-flex items-center justify-center gap-1.5 px-3 py-3 rounded-2xl bg-stamp-pink text-ink font-display font-bold text-sm whitespace-nowrap"
               >
                 {upiCopied ? (
                   <>
-                    <Check className="w-3.5 h-3.5 stroke-[2.75] text-[#146c43]" />
-                    <span>Copied</span>
+                    <Check className="w-4 h-4 stroke-[2.75]" />
+                    <span>Copied!</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="w-3.5 h-3.5 stroke-[2.5]" />
-                    <span>Copy</span>
+                    <Copy className="w-4 h-4 stroke-[2.5]" />
+                    <span>Copy UPI ID</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDownloadQr}
+                className="ink-btn inline-flex items-center justify-center gap-1.5 px-3 py-3 rounded-2xl bg-butter text-ink font-display font-bold text-sm whitespace-nowrap"
+              >
+                {qrDownloaded ? (
+                  <>
+                    <Check className="w-4 h-4 stroke-[2.75]" />
+                    <span>QR Saved!</span>
+                  </>
+                ) : (
+                  <>
+                    <Download className="w-4 h-4 stroke-[2.5]" />
+                    <span>Download QR</span>
                   </>
                 )}
               </button>
             </div>
 
-            {/* Primary UPI app redirect link */}
-            <a
-              href={upiUrl ?? '#'}
-              onClick={handlePayClick}
-              className="ink-btn mt-4 w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-stamp-pink text-ink font-display font-bold text-base no-underline"
-            >
-              <Smartphone className="w-4.5 h-4.5 stroke-[2.6]" />
-              <span>
-                Pay{parsedAmount !== null ? ` ₹${formatUpiAmount(parsedAmount)}` : ''} with any UPI app
-              </span>
-            </a>
-
-            <p className="mt-2 text-center text-[11px] text-ink/55">
-              Works with GPay, PhonePe, Paytm, FamPay, BHIM &amp; more.
-            </p>
-
-            {/* Optional desktop QR scan */}
-            <div className="mt-3 pt-3 border-t-2 border-dashed border-ink/15 flex flex-col items-center">
-              <button
-                type="button"
-                onClick={() => setShowQr((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-display font-bold text-ink/70 hover:text-ink hover:bg-cream transition-colors"
-              >
-                <QrCode className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span>{showQr ? 'Hide QR code' : 'On desktop? Scan with UPI app'}</span>
-              </button>
-
-              {showQr && parsedAmount !== null && (
-                <div className="mt-2.5 flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-white border-2 border-ink shadow-[0_3px_0_#1e1635]">
-                  <canvas
-                    ref={qrCanvasRef}
-                    className="w-[172px] h-[172px] rounded-lg"
-                    aria-label={`UPI payment QR code for ₹${formatUpiAmount(parsedAmount)} to ${UPI_ID}`}
-                  />
-                  <span className="text-[11px] font-semibold text-ink/70">
-                    Scan to pay ₹{formatUpiAmount(parsedAmount)}
-                  </span>
-                </div>
-              )}
+            {/* Simple 3-step tip for paying on the same phone */}
+            <div className="mt-3 px-3 py-2.5 rounded-2xl bg-cream border-2 border-dashed border-ink/20 text-[11px] text-ink/75 leading-relaxed text-center">
+              <strong className="font-display text-ink">Same phone?</strong>{' '}
+              Download the QR (or copy UPI ID), open your UPI app, pick the QR from{' '}
+              <strong className="font-semibold text-ink">Gallery</strong> (or paste the ID), and enter any amount you like — even ₹5!
             </div>
           </div>
         )}

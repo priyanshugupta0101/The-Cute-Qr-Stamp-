@@ -99,17 +99,19 @@ Every stamp has its own personality — mix bright artwork, chunky dot shapes, p
 
 ## Buy Me a Coffee
 
-**Cute QR Stamp** is free forever. If your new QR made you smile, even **₹5** helps keep things cozy — tap the card below to pick any amount and open your UPI app with it pre-filled, or scan the QR straight from your phone.
+**Cute QR Stamp** is free forever. If your new QR made you smile, even **₹5** helps keep things cozy — copy the UPI ID, scan the QR right here, or download it to pay from your Gallery inside any UPI app.
 
 <div align="center">
 
 <a href="https://thecuteqrstamp.vercel.app/?coffee=1">
-  <img src="./docs/buy-me-a-coffee.svg" alt="Buy me a coffee via UPI — 7304180637@fam" width="100%" />
+  <img src="./docs/buy-me-a-coffee.svg" alt="Buy me a coffee via UPI — Copy 7304180637@fam or scan QR" width="100%" />
 </a>
 
 <br />
 
-<a href="https://thecuteqrstamp.vercel.app/?coffee=1"><strong>☕ Buy me a coffee — choose any amount &amp; pay with any UPI app</strong></a>
+<a href="https://thecuteqrstamp.vercel.app/?coffee=1"><strong>☕ Copy UPI ID &amp; open coffee popup</strong></a>
+&nbsp;&nbsp;·&nbsp;&nbsp;
+<a href="./docs/buy-me-a-coffee-qr.png"><strong>⬇ Download UPI QR (for Gallery scan)</strong></a>
 <br />
 <sub>UPI ID: <code>7304180637@fam</code> (Priyanshu Gupta) · Works with GPay, PhonePe, Paytm, FamPay, BHIM &amp; more</sub>
 
