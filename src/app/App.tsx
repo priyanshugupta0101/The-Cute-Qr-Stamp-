@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Analytics } from '@vercel/analytics/react';
-import { ArrowUpRight, Check, Copy, Download, FileCode2, Share2 } from 'lucide-react';
+import { ArrowUpRight, Check, Coffee, Copy, Download, FileCode2, Share2 } from 'lucide-react';
 import { ControlPanel } from '../components/controls/ControlPanel';
 import { Header } from '../components/layout/Header';
 import { CoffeeModal } from '../components/modals/CoffeeModal';
@@ -94,6 +94,7 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [isCoffeeOpen, setIsCoffeeOpen] = useState(false);
+  const [coffeeInitialStep, setCoffeeInitialStep] = useState<'prompt' | 'pay'>('prompt');
   const [isShareOpen, setIsShareOpen] = useState(false);
 
   const toastTimerRef = useRef<number | null>(null);
@@ -500,6 +501,7 @@ export default function App() {
     a.click();
     a.remove();
     showToast('Saved PNG stamp');
+    setCoffeeInitialStep('prompt');
     setIsCoffeeOpen(true);
   }, [matrix, config, uploadedImgEl, showToast]);
 
@@ -515,6 +517,7 @@ export default function App() {
     a.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast('Saved SVG stamp');
+    setCoffeeInitialStep('prompt');
     setIsCoffeeOpen(true);
   }, [matrix, config, uploadedImgEl, showToast]);
 
@@ -582,7 +585,7 @@ export default function App() {
 
         <section
           aria-label="Download options"
-          className="ink-card rounded-[28px] bg-white p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4"
+          className="ink-card rounded-[28px] bg-white p-4 sm:p-5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4"
         >
           <div className="px-1">
             <h2 className="font-display text-lg sm:text-xl font-bold text-ink">
@@ -592,7 +595,7 @@ export default function App() {
               Export high-res PNG, vector SVG, copy, or share to Instagram &amp; WhatsApp.
             </p>
           </div>
-          <div className="flex flex-wrap lg:flex-nowrap items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center lg:justify-end gap-2.5">
             <button
               type="button"
               onClick={handleDownloadPng}
@@ -633,6 +636,17 @@ export default function App() {
             >
               <Share2 className="w-4 h-4 stroke-[2.5]" />
               <span>Share</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setCoffeeInitialStep('pay');
+                setIsCoffeeOpen(true);
+              }}
+              className="ink-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-3.5 rounded-2xl bg-mint-paper text-ink font-display font-bold text-sm whitespace-nowrap shrink-0"
+            >
+              <Coffee className="w-4 h-4 stroke-[2.5]" />
+              <span>Buy me a coffee</span>
             </button>
           </div>
         </section>
@@ -676,6 +690,7 @@ export default function App() {
 
       <CoffeeModal
         open={isCoffeeOpen}
+        initialStep={coffeeInitialStep}
         onClose={() => setIsCoffeeOpen(false)}
         onShowToast={showToast}
       />

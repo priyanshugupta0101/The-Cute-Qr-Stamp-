@@ -18,6 +18,7 @@ const MAX_AMOUNT = 100000;
 
 interface CoffeeModalProps {
   open: boolean;
+  initialStep?: ModalStep;
   onClose: () => void;
   onShowToast: (message: string) => void;
 }
@@ -48,8 +49,13 @@ function buildUpiUrl(amount: number): string {
   );
 }
 
-export function CoffeeModal({ open, onClose, onShowToast }: CoffeeModalProps) {
-  const [step, setStep] = useState<ModalStep>('prompt');
+export function CoffeeModal({
+  open,
+  initialStep = 'prompt',
+  onClose,
+  onShowToast,
+}: CoffeeModalProps) {
+  const [step, setStep] = useState<ModalStep>(initialStep);
   const [amountInput, setAmountInput] = useState('5');
   const [error, setError] = useState<string | null>(null);
   const [upiCopied, setUpiCopied] = useState(false);
@@ -68,12 +74,12 @@ export function CoffeeModal({ open, onClose, onShowToast }: CoffeeModalProps) {
   // Reset modal state every time it opens
   useEffect(() => {
     if (!open) return;
-    setStep('prompt');
+    setStep(initialStep);
     setAmountInput('5');
     setError(null);
     setUpiCopied(false);
     setShowQr(false);
-  }, [open]);
+  }, [open, initialStep]);
 
   // Close on Escape key & lock body scroll while open
   useEffect(() => {
