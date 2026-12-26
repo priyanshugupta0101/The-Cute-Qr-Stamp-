@@ -239,6 +239,22 @@ export default function App() {
     };
   }, [clearInactivityTimer, scheduleInactivityCheck]);
 
+  // Open the Buy me a coffee UPI payment modal when linked via ?coffee=1 (e.g. from GitHub README).
+  useEffect(() => {
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get('coffee') === '1') {
+        setCoffeeInitialStep('pay');
+        setIsCoffeeOpen(true);
+        url.searchParams.delete('coffee');
+        const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+        window.history.replaceState(null, '', nextUrl);
+      }
+    } catch {
+      // Ignore malformed URLs or restricted history environments.
+    }
+  }, []);
+
   // Keep the photo alive while user is active, and silently expire it 32s after deactivation.
   useEffect(() => {
     const onActivity = () => {
