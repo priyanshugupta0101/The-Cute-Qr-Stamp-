@@ -91,7 +91,8 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>('link');
   const [uploadedImgEl, setUploadedImgEl] = useState<HTMLImageElement | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);   const [isShareOpen, setIsShareOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [isShareOpen, setIsShareOpen] = useState(false);
 
   const toastTimerRef = useRef<number | null>(null);
   const configRef = useRef<StampConfig>(DEFAULT_CONFIG);
@@ -584,10 +585,10 @@ export default function App() {
               Save your stamp
             </h2>
             <p className="text-xs sm:text-sm text-ink/65">
-              Export high-res PNG, vector SVG, or copy straight to clipboard.
+              Export high-res PNG, vector SVG, copy, or share to Instagram &amp; WhatsApp.
             </p>
           </div>
-          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap lg:flex-nowrap items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={handleDownloadPng}
@@ -621,6 +622,14 @@ export default function App() {
                 </>
               )}
             </button>
+            <button
+              type="button"
+              onClick={() => setIsShareOpen(true)}
+              className="ink-btn inline-flex items-center justify-center gap-1.5 px-4 py-3.5 rounded-2xl bg-lilac text-white font-display font-bold text-sm whitespace-nowrap shrink-0"
+            >
+              <Share2 className="w-4 h-4 stroke-[2.5]" />
+              <span>Share</span>
+            </button>
           </div>
         </section>
       </main>
@@ -651,6 +660,15 @@ export default function App() {
           </a>
         </div>
       </footer>
+
+      <ShareModal
+        isOpen={isShareOpen}
+        onClose={() => setIsShareOpen(false)}
+        config={config}
+        matrix={matrix}
+        uploadedImgEl={uploadedImgEl}
+        onNotify={showToast}
+      />
 
       {toast && (
         <div
